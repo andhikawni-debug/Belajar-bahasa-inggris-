@@ -9,6 +9,64 @@ if (typeof vocabulary === "undefined" || typeof categories === "undefined") {
     throw new Error("vocabulary.js tidak termuat.");
 }
 
+if (vocabulary.length < 200) {
+    setTimeout(() => {
+        showToast("⚠️ Data masih " + vocabulary.length + " kata. Pastikan vocabulary.js sudah 200 kata.");
+    }, 500);
+}
+
+// ==============================
+// SUARA KLIK (Web Audio API)
+// ==============================
+let audioCtx = null;
+
+function playClickSound() {
+    try {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            audioCtx = new AudioContext();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 800;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.06);
+    } catch (e) {}
+}
+
+function playSuccessSound() {
+    try {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            audioCtx = new AudioContext();
+        }
+        [523, 659, 784].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.08 + 0.15);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + i * 0.08);
+            osc.stop(audioCtx.currentTime + i * 0.08 + 0.15);
+        });
+    } catch (e) {}
+}
+
+// Pasang suara klik ke semua button
+document.addEventListener("click", function(e) {
+    const btn = e.target.closest("button");
+    if (btn && !btn.disabled) playClickSound();
+});
+
 // ==============================
 // STATE
 // ==============================
@@ -40,6 +98,8 @@ let listeningScore = 0;
 let listeningAnswered = false;
 
 let matchingPairs = [];
+let matchingLeft = [];
+let matchingRight = [];
 let matchingSelected = null;
 let matchingMatchedCount = 0;
 let matchingAttempts = 0;
@@ -81,7 +141,6 @@ try {
 try {
     const storedDaily = localStorage.getItem("englishMasterDaily");
     dailyStats = storedDaily ? JSON.parse(storedDaily) : { date: "", count: 0 };
-    if (dailyStats.date !== getTodayString()) dailyStats = { date: getTodayString(), count: 0 };
 } catch (e) { dailyStats = { date: "", count: 0 }; }
 
 try {
@@ -91,7 +150,11 @@ try {
 
 try {
     const storedTheme = localStorage.getItem("englishMasterTheme");
-    if (storedTheme === "dark") document.body.classList.add("dark");
+    if (storedTheme === "dark") {
+        document.body.classList.add("dark");
+        const btn = document.getElementById("theme-toggle");
+        if (btn) btn.textContent = "☀️";
+    }
 } catch (e) {}
 
 // ==============================
@@ -600,7 +663,10 @@ function answerQuiz(selectedIndex) {
     const selected = q.options[selectedIndex];
     quizAnswered = true;
     const isCorrect = selected === q.correctAnswer;
-    if (isCorrect) quizScore++;
+    if (isCorrect) {
+        quizScore++;
+        playSuccessSound();
+    }
     updateSRS(q.correctWord, isCorrect);
     renderQuiz();
 }
@@ -633,7 +699,7 @@ function showQuizResult() {
 }
 
 // ==============================
-// TYPING QUIZ (dengan tombol kembali yang rapi)
+// TYPING QUIZ
 // ==============================
 function showTypingMenu() {
     let categoryOptions = `<option value="all">Semua kategori</option>`;
@@ -750,7 +816,10 @@ function submitTyping() {
     typingAnswered = true;
 
     const isCorrect = normalizeText(userAnswer) === normalizeText(q.correctAnswer);
-    if (isCorrect) typingScore++;
+    if (isCorrect) {
+        typingScore++;
+        playSuccessSound();
+    }
 
     updateSRS(q.correctWord, isCorrect);
     renderTyping();
@@ -784,7 +853,7 @@ function showTypingResult() {
 }
 
 // ==============================
-// MATCHING GAME (BARU)
+// MATCHING GAME (2 KOLOM + GARIS)
 // ==============================
 function showMatchingMenu() {
     let categoryOptions = `<option value="all">Semua kategori</option>`;
@@ -817,21 +886,19 @@ function startMatching() {
 
     const selected = shuffle(pool).slice(0, 5);
 
-    const wordSide = selected.map(s => ({
-        id: "w_" + s.word,
+    // Pisah tegas: KIRI = kata Inggris, KANAN = arti Indonesia
+    matchingLeft = shuffle(selected.map(s => ({
+        pairId: s.word,
         text: s.word,
-        pairId: s.word,
-        type: "word"
-    }));
+        matched: false
+    })));
 
-    const meaningSide = selected.map(s => ({
-        id: "m_" + s.word,
+    matchingRight = shuffle(selected.map(s => ({
+        pairId: s.word,
         text: s.meaning,
-        pairId: s.word,
-        type: "meaning"
-    }));
+        matched: false
+    })));
 
-    matchingPairs = shuffle([...wordSide, ...meaningSide]);
     matchingSelected = null;
     matchingMatchedCount = 0;
     matchingAttempts = 0;
@@ -841,10 +908,10 @@ function startMatching() {
 
 function renderMatching() {
     const totalPairs = 5;
-    const matchedPairs = matchingMatchedCount;
 
-    if (matchedPairs >= totalPairs) {
+    if (matchingMatchedCount >= totalPairs) {
         const accuracy = matchingAttempts > 0 ? Math.round(totalPairs / matchingAttempts * 100) : 100;
+        playSuccessSound();
         setPage("🎮 Matching Selesai", "Hebat! Kamu berhasil mencocokkan semua.", `
             <div style="background:var(--card-soft);padding:25px;border-radius:16px;text-align:center;">
                 <h1 style="font-size:48px;margin-bottom:10px;">🎉</h1>
@@ -860,54 +927,127 @@ function renderMatching() {
         return;
     }
 
-    const buttonsHtml = matchingPairs.map(p => {
-        const isMatched = p.matched ? true : false;
-        const isSelected = matchingSelected && matchingSelected.id === p.id;
+    const leftHtml = matchingLeft.map((p, idx) => {
+        const isSelected = matchingSelected && matchingSelected.side === "left" && matchingSelected.pairId === p.pairId;
         let cls = "matching-btn";
-        if (isMatched) cls += " matched";
+        if (p.matched) cls += " matched";
         if (isSelected) cls += " selected";
-        return `<button class="${cls}" onclick="selectMatching('${escapeAttr(p.id)}')" ${isMatched ? "disabled" : ""}>${escapeHtml(p.text)}</button>`;
+        return `<button class="${cls}" data-side="left" data-pair="${escapeAttr(p.pairId)}" data-idx="${idx}" onclick="selectMatching('left', ${idx})" ${p.matched ? "disabled" : ""}>${escapeHtml(p.text)}</button>`;
     }).join("");
 
-    setPage("🎮 Matching Game", "Klik kata lalu klik artinya.", `
+    const rightHtml = matchingRight.map((p, idx) => {
+        const isSelected = matchingSelected && matchingSelected.side === "right" && matchingSelected.pairId === p.pairId;
+        let cls = "matching-btn";
+        if (p.matched) cls += " matched";
+        if (isSelected) cls += " selected";
+        return `<button class="${cls}" data-side="right" data-pair="${escapeAttr(p.pairId)}" data-idx="${idx}" onclick="selectMatching('right', ${idx})" ${p.matched ? "disabled" : ""}>${escapeHtml(p.text)}</button>`;
+    }).join("");
+
+    setPage("🎮 Matching Game", "Klik kata di kiri, lalu klik artinya di kanan.", `
         <button onclick="showMatchingMenu()" style="margin-bottom:15px;">← Kembali ke pengaturan</button>
         <div style="background:var(--card-soft);padding:12px;border-radius:10px;margin-bottom:15px;">
-            <p style="font-size:12px;color:var(--muted);">Cocok: ${matchedPairs} / ${totalPairs}</p>
+            <p style="font-size:12px;color:var(--muted);">Cocok: ${matchingMatchedCount} / ${totalPairs}</p>
             <p style="font-size:12px;color:var(--muted);">Percobaan: ${matchingAttempts}</p>
         </div>
-        <div class="matching-grid">${buttonsHtml}</div>
+        <div class="matching-container" id="matching-container">
+            <svg class="matching-svg" id="matching-svg"></svg>
+            <div class="matching-col" id="matching-left">${leftHtml}</div>
+            <div class="matching-col" id="matching-right">${rightHtml}</div>
+        </div>
     `);
+
+    setTimeout(drawMatchingLines, 50);
 }
 
-function selectMatching(id) {
-    if (matchingSelected && matchingSelected.id === id) {
+function drawMatchingLines() {
+    const svg = document.getElementById("matching-svg");
+    const container = document.getElementById("matching-container");
+    if (!svg || !container) return;
+
+    const rect = container.getBoundingClientRect();
+    svg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
+    svg.innerHTML = "";
+
+    // Gambar garis untuk pasangan yang sudah cocok
+    matchingLeft.forEach((leftItem) => {
+        if (!leftItem.matched) return;
+        const rightItem = matchingRight.find(r => r.pairId === leftItem.pairId);
+        if (!rightItem || !rightItem.matched) return;
+
+        const leftBtn = document.querySelector(`button[data-side="left"][data-pair="${CSS.escape(leftItem.pairId)}"]`);
+        const rightBtn = document.querySelector(`button[data-side="right"][data-pair="${CSS.escape(rightItem.pairId)}"]`);
+
+        if (!leftBtn || !rightBtn) return;
+
+        const lb = leftBtn.getBoundingClientRect();
+        const rb = rightBtn.getBoundingClientRect();
+
+        const x1 = lb.right - rect.left;
+        const y1 = lb.top + lb.height / 2 - rect.top;
+        const x2 = rb.left - rect.left;
+        const y2 = rb.top + rb.height / 2 - rect.top;
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const midX = (x1 + x2) / 2;
+        const d = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+        path.setAttribute("d", d);
+        path.setAttribute("class", "matching-line");
+        svg.appendChild(path);
+    });
+}
+
+function selectMatching(side, idx) {
+    const item = side === "left" ? matchingLeft[idx] : matchingRight[idx];
+    if (!item || item.matched) return;
+
+    if (!matchingSelected) {
+        matchingSelected = { side, idx, pairId: item.pairId };
+        renderMatching();
+        return;
+    }
+
+    // Klik item yang sama → batal pilih
+    if (matchingSelected.side === side && matchingSelected.idx === idx) {
         matchingSelected = null;
         renderMatching();
         return;
     }
 
-    if (!matchingSelected) {
-        matchingSelected = matchingPairs.find(p => p.id === id);
+    // Kalau masih di sisi yang sama, pindah pilihan
+    if (matchingSelected.side === side) {
+        matchingSelected = { side, idx, pairId: item.pairId };
         renderMatching();
         return;
     }
 
-    const first = matchingSelected;
-    const second = matchingPairs.find(p => p.id === id);
-    if (!second) { matchingSelected = null; renderMatching(); return; }
+    // Sudah beda sisi → cek pasangan
+    const firstItem = matchingSelected.side === "left"
+        ? matchingLeft[matchingSelected.idx]
+        : matchingRight[matchingSelected.idx];
 
     matchingAttempts++;
 
-    if (first.pairId === second.pairId && first.type !== second.type) {
-        first.matched = true;
-        second.matched = true;
+    if (firstItem.pairId === item.pairId) {
+        // Cocok!
+        firstItem.matched = true;
+        item.matched = true;
         matchingMatchedCount++;
         matchingSelected = null;
-        updateSRS(first.pairId, true);
+        playSuccessSound();
+        updateSRS(firstItem.pairId, true);
         renderMatching();
     } else {
-        matchingSelected = null;
-        renderMatching();
+        // Salah → efek shake
+        const firstBtn = document.querySelector(`button[data-side="${matchingSelected.side}"][data-idx="${matchingSelected.idx}"]`);
+        const secondBtn = document.querySelector(`button[data-side="${side}"][data-idx="${idx}"]`);
+        if (firstBtn) firstBtn.classList.add("wrong");
+        if (secondBtn) secondBtn.classList.add("wrong");
+
+        setTimeout(() => {
+            matchingSelected = null;
+            renderMatching();
+        }, 400);
+
         showToast("❌ Belum cocok, coba lagi!");
     }
 }
@@ -1001,6 +1141,7 @@ function flashcardAnswer(isKnown) {
     const item = flashcardPool[flashcardIndex];
     updateSRS(item.word, isKnown);
     incrementDailyCount();
+    if (isKnown) playSuccessSound();
     flashcardRevealed = false;
     flashcardIndex++;
     renderFlashcard();
@@ -1104,7 +1245,10 @@ function answerListening(selectedIndex) {
     const selected = q.options[selectedIndex];
     listeningAnswered = true;
     const isCorrect = selected === q.correctAnswer;
-    if (isCorrect) listeningScore++;
+    if (isCorrect) {
+        listeningScore++;
+        playSuccessSound();
+    }
     updateSRS(q.word, isCorrect);
     renderListening();
 }
