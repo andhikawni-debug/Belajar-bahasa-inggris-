@@ -17,7 +17,7 @@
             <h1>English Master</h1>
             <p>Belajar Bahasa Inggris dari Nol</p>
         </div>
-        <span style="font-size:28px;" aria-hidden="true">🌍</span>
+        <span style="font-size:32px;" aria-hidden="true">🌍</span>
     </header>
 
     <main>
@@ -70,6 +70,12 @@
                     <p>Uji kemampuan kata</p>
                 </button>
 
+                <button class="menu-item" onclick="openPage('typing')" aria-label="Buka Typing Quiz">
+                    <span aria-hidden="true">✍️</span>
+                    <h3>Typing Quiz</h3>
+                    <p>Ketik jawaban</p>
+                </button>
+
                 <button class="menu-item" onclick="openPage('listening')" aria-label="Buka Listening">
                     <span aria-hidden="true">🎧</span>
                     <h3>Listening</h3>
@@ -79,7 +85,7 @@
                 <button class="menu-item" onclick="openPage('review')" aria-label="Buka Review">
                     <span aria-hidden="true">🔁</span>
                     <h3>Review</h3>
-                    <p>Ulangi kata yang lemah</p>
+                    <p>Ulangi kata lemah</p>
                 </button>
 
                 <button class="menu-item" onclick="openPage('progress')" aria-label="Buka Progress">
@@ -88,12 +94,18 @@
                     <p>Lihat perkembangan</p>
                 </button>
 
+                <button class="menu-item" onclick="openPage('grammar')" aria-label="Buka Grammar">
+                    <span aria-hidden="true">📝</span>
+                    <h3>Grammar</h3>
+                    <p>Belajar tata bahasa</p>
+                </button>
+
             </div>
         </section>
 
         <section id="learning-page" hidden>
 
-            <button type="button" onclick="goHome()" aria-label="Kembali ke menu utama">
+            <button type="button" class="btn-back" onclick="goHome()" aria-label="Kembali ke menu utama">
                 ← Kembali ke Menu
             </button>
 
@@ -123,7 +135,7 @@
         </p>
     </noscript>
 
-    <script src="./script.js?v=8" defer></script>
+    <script src="./script.js?v=11" defer></script>
 
 </body>
 </html>
