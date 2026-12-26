@@ -10,6 +10,8 @@
     --muted: #8993a7;
     --background: #f5f7fc;
     --white: #ffffff;
+    --green: #16a36a;
+    --red: #e74c3c;
 }
 
 body {
@@ -99,6 +101,20 @@ main {
     transition: width 0.3s ease;
 }
 
+.streak-info {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #eef1f7;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.streak-info strong {
+    color: var(--dark);
+}
+
 .menu {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -149,8 +165,6 @@ main {
     margin-top: 20px;
 }
 
-/* Reset tombol di learning-page — JANGAN paksa biru semua,
-   karena script.js set warna sendiri via inline style */
 #learning-page button {
     cursor: pointer;
     font-family: inherit;
@@ -170,8 +184,137 @@ main {
     cursor: default;
 }
 
-/* Tombol utama (background biru/hijau dari inline style) tetap menang
-   karena inline style > CSS rule */
+/* Flashcard */
+.flashcard {
+    background: linear-gradient(135deg, #3978f6, #7658e8);
+    color: white;
+    padding: 40px 22px;
+    border-radius: 18px;
+    text-align: center;
+    cursor: pointer;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.2s;
+    box-shadow: 0 8px 20px #3978f630;
+}
+
+.flashcard:active {
+    transform: scale(0.98);
+}
+
+.flashcard .fc-label {
+    font-size: 11px;
+    opacity: 0.7;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.flashcard .fc-word {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    word-break: break-word;
+}
+
+.flashcard .fc-sub {
+    font-size: 14px;
+    opacity: 0.85;
+    margin-top: 6px;
+}
+
+.flashcard.revealed {
+    background: linear-gradient(135deg, #16a36a, #0e7a4f);
+}
+
+.flashcard-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.flashcard-actions button {
+    padding: 14px;
+    font-weight: 600;
+    border-radius: 12px;
+    border: 0;
+    cursor: pointer;
+}
+
+.fc-wrong {
+    background: #fde0e0;
+    color: #c0392b;
+}
+
+.fc-right {
+    background: var(--green);
+    color: white;
+}
+
+/* Statistik */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.stat-card {
+    background: #f1f5ff;
+    padding: 18px;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.stat-card h2 {
+    font-size: 26px;
+    color: var(--blue);
+    margin-bottom: 4px;
+}
+
+.stat-card p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* Review queue */
+.review-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #f8f9fc;
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+
+.review-item .review-word {
+    font-weight: 600;
+}
+
+.review-item .review-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.box-badge {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: #e8eefc;
+    color: var(--blue);
+    font-weight: 600;
+}
+
+.box-badge.box-1 { background: #fde0e0; color: #c0392b; }
+.box-badge.box-2 { background: #fef3c7; color: #92400e; }
+.box-badge.box-3 { background: #dbeafe; color: #1e40af; }
+.box-badge.box-4 { background: #d1fae5; color: #065f46; }
+.box-badge.box-5 { background: #c8f0d8; color: #14532d; }
 
 footer {
     text-align: center;
@@ -180,7 +323,7 @@ footer {
     padding: 20px;
 }
 
-/* Toast notification */
+/* Toast */
 .toast {
     position: fixed;
     bottom: 20px;
