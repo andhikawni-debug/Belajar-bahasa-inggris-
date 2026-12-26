@@ -1,114 +1,13 @@
 // ==============================
-// DATA (80 kata, 10 per kategori)
+// CEK DATA DARI vocabulary.js
 // ==============================
-const vocabulary = [
-    // Basic English (10)
-    ["hello","halo","he-lo","Hello, my name is John.","Halo, nama saya John.","Basic English"],
-    ["goodbye","selamat tinggal","gud-bai","Goodbye, see you tomorrow.","Selamat tinggal, sampai besok.","Basic English"],
-    ["please","tolong atau silakan","pliz","Please help me.","Tolong bantu saya.","Basic English"],
-    ["thank","berterima kasih","thengk","Thank you for your help.","Terima kasih atas bantuanmu.","Basic English"],
-    ["sorry","maaf","so-ri","I am sorry.","Saya minta maaf.","Basic English"],
-    ["yes","ya","yes","Yes, I understand.","Ya, saya mengerti.","Basic English"],
-    ["no","tidak","no","No, thank you.","Tidak, terima kasih.","Basic English"],
-    ["excuse","permisi","eks-kyus","Excuse me, where is the bathroom?","Permisi, di mana kamar mandi?","Basic English"],
-    ["welcome","selamat datang","wel-kam","Welcome to my home.","Selamat datang di rumah saya.","Basic English"],
-    ["name","nama","neim","My name is Sarah.","Nama saya Sarah.","Basic English"],
-
-    // Daily Life (10)
-    ["wake","bangun","weik","I wake up early.","Saya bangun lebih awal.","Daily Life"],
-    ["sleep","tidur","slip","I sleep at night.","Saya tidur pada malam hari.","Daily Life"],
-    ["eat","makan","it","I eat breakfast.","Saya makan sarapan.","Daily Life"],
-    ["drink","minum","dringk","I drink water.","Saya minum air.","Daily Life"],
-    ["work","bekerja","werk","I work every day.","Saya bekerja setiap hari.","Daily Life"],
-    ["walk","berjalan","wok","I walk to school.","Saya berjalan ke sekolah.","Daily Life"],
-    ["run","berlari","ran","She runs every morning.","Dia berlari setiap pagi.","Daily Life"],
-    ["read","membaca","rid","I read a book every night.","Saya membaca buku setiap malam.","Daily Life"],
-    ["write","menulis","rait","He writes a letter.","Dia menulis surat.","Daily Life"],
-    ["buy","membeli","bai","I buy food at the market.","Saya membeli makanan di pasar.","Daily Life"],
-
-    // People & Family (10)
-    ["person","orang","per-sen","She is a kind person.","Dia orang yang baik.","People & Family"],
-    ["family","keluarga","fe-mi-li","My family is happy.","Keluarga saya bahagia.","People & Family"],
-    ["father","ayah","fa-dher","My father is working.","Ayah saya sedang bekerja.","People & Family"],
-    ["mother","ibu","ma-dher","My mother is cooking.","Ibu saya sedang memasak.","People & Family"],
-    ["friend","teman","frend","He is my friend.","Dia teman saya.","People & Family"],
-    ["brother","saudara laki-laki","bra-dher","My brother plays football.","Saudara laki-laki saya bermain sepak bola.","People & Family"],
-    ["sister","saudara perempuan","sis-ter","My sister is a teacher.","Saudara perempuan saya seorang guru.","People & Family"],
-    ["child","anak","chaild","The child is playing.","Anak itu sedang bermain.","People & Family"],
-    ["man","laki-laki","men","That man is tall.","Laki-laki itu tinggi.","People & Family"],
-    ["woman","perempuan","wo-men","That woman is kind.","Perempuan itu baik.","People & Family"],
-
-    // Food & Health (10)
-    ["food","makanan","fud","This food is delicious.","Makanan ini lezat.","Food & Health"],
-    ["water","air","wo-ter","Water is important.","Air itu penting.","Food & Health"],
-    ["rice","beras atau nasi","rais","I eat rice every day.","Saya makan nasi setiap hari.","Food & Health"],
-    ["fruit","buah","frut","Fruit is healthy.","Buah itu menyehatkan.","Food & Health"],
-    ["healthy","sehat","hel-thi","Healthy food is important.","Makanan sehat itu penting.","Food & Health"],
-    ["meat","daging","mit","I eat meat for dinner.","Saya makan daging untuk makan malam.","Food & Health"],
-    ["bread","roti","bred","She buys bread every morning.","Dia membeli roti setiap pagi.","Food & Health"],
-    ["milk","susu","milk","I drink milk every morning.","Saya minum susu setiap pagi.","Food & Health"],
-    ["sick","sakit","sik","I am sick today.","Saya sakit hari ini.","Food & Health"],
-    ["medicine","obat","me-di-sin","Take your medicine.","Minum obatmu.","Food & Health"],
-
-    // Education (10)
-    ["book","buku","buk","I read a book.","Saya membaca buku.","Education"],
-    ["learn","belajar","lern","I learn English.","Saya belajar bahasa Inggris.","Education"],
-    ["study","belajar atau mempelajari","sta-di","I study every day.","Saya belajar setiap hari.","Education"],
-    ["teacher","guru","ti-cher","The teacher is kind.","Guru itu baik.","Education"],
-    ["student","murid atau siswa","stu-dent","The student reads a book.","Murid itu membaca buku.","Education"],
-    ["school","sekolah","skul","My school is big.","Sekolah saya besar.","Education"],
-    ["class","kelas","klas","The class starts at 8.","Kelas dimulai jam 8.","Education"],
-    ["lesson","pelajaran","le-sen","The lesson is interesting.","Pelajaran itu menarik.","Education"],
-    ["homework","pekerjaan rumah","hom-werk","I do my homework.","Saya mengerjakan PR.","Education"],
-    ["test","ujian","test","We have a test today.","Kami ada ujian hari ini.","Education"],
-
-    // Economics (10)
-    ["economy","perekonomian","i-ko-no-mi","The economy is growing.","Perekonomian sedang berkembang.","Economics"],
-    ["money","uang","ma-ni","Money is used to buy goods.","Uang digunakan untuk membeli barang.","Economics"],
-    ["goods","barang","gudz","People buy goods every day.","Orang membeli barang setiap hari.","Economics"],
-    ["services","jasa atau layanan","ser-vi-siz","Doctors provide services.","Dokter menyediakan layanan.","Economics"],
-    ["market","pasar","mar-ket","The market sells many products.","Pasar menjual banyak produk.","Economics"],
-    ["price","harga","prais","The price is high.","Harganya mahal.","Economics"],
-    ["cost","biaya","kost","The cost of food is rising.","Biaya makanan sedang meningkat.","Economics"],
-    ["value","nilai","val-yu","This product has great value.","Produk ini memiliki nilai yang tinggi.","Economics"],
-    ["income","pendapatan","in-kam","Her income is increasing.","Pendapatannya sedang meningkat.","Economics"],
-    ["wealth","kekayaan","welth","Wealth can grow over time.","Kekayaan dapat bertambah seiring waktu.","Economics"],
-
-    // Business (10)
-    ["company","perusahaan","kam-pe-ni","The company is growing.","Perusahaan itu berkembang.","Business"],
-    ["customer","pelanggan","kas-te-mer","The customer buys a product.","Pelanggan membeli produk.","Business"],
-    ["product","produk","pro-dakt","This product is useful.","Produk ini berguna.","Business"],
-    ["sales","penjualan","seils","Sales are increasing.","Penjualan sedang meningkat.","Business"],
-    ["manager","manajer","me-ne-jer","The manager leads the team.","Manajer memimpin tim.","Business"],
-    ["employee","karyawan","em-plo-yi","The employee works hard.","Karyawan itu bekerja keras.","Business"],
-    ["office","kantor","o-fis","I work in an office.","Saya bekerja di kantor.","Business"],
-    ["meeting","rapat","mi-ting","The meeting starts at 9.","Rapat dimulai jam 9.","Business"],
-    ["team","tim","tim","Our team is strong.","Tim kami kuat.","Business"],
-    ["client","klien","klai-en","The client is happy.","Klien itu senang.","Business"],
-
-    // Finance & Investing (10)
-    ["invest","berinvestasi","in-vest","I invest for the future.","Saya berinvestasi untuk masa depan.","Finance & Investing"],
-    ["stock","saham","stok","He buys company stock.","Dia membeli saham perusahaan.","Finance & Investing"],
-    ["dividend","dividen","di-vi-den","The company pays a dividend.","Perusahaan membayar dividen.","Finance & Investing"],
-    ["risk","risiko","risk","Every investment has risk.","Setiap investasi memiliki risiko.","Finance & Investing"],
-    ["return","imbal hasil","ri-tern","The investment has a good return.","Investasi itu memiliki imbal hasil yang baik.","Finance & Investing"],
-    ["bank","bank","benk","I save money in the bank.","Saya menabung di bank.","Finance & Investing"],
-    ["save","menabung","seiv","I save money every month.","Saya menabung setiap bulan.","Finance & Investing"],
-    ["loan","pinjaman","loun","He takes a loan from the bank.","Dia mengambil pinjaman dari bank.","Finance & Investing"],
-    ["interest","bunga","in-trest","The bank gives interest.","Bank memberikan bunga.","Finance & Investing"],
-    ["debt","utang","det","He has a lot of debt.","Dia punya banyak utang.","Finance & Investing"]
-];
-
-const categories = {
-    "Basic English":"Kosakata dasar bahasa Inggris.",
-    "Daily Life":"Kosakata aktivitas sehari-hari.",
-    "People & Family":"Kosakata orang dan keluarga.",
-    "Food & Health":"Kosakata makanan dan kesehatan.",
-    "Education":"Kosakata pendidikan.",
-    "Economics":"Kosakata ekonomi.",
-    "Business":"Kosakata bisnis.",
-    "Finance & Investing":"Kosakata keuangan dan investasi."
-};
+if (typeof vocabulary === "undefined" || typeof categories === "undefined") {
+    document.addEventListener("DOMContentLoaded", function() {
+        const el = document.getElementById("app-status");
+        if (el) el.textContent = "⚠️ Gagal memuat vocabulary.js. Pastikan file ada dan dimuat sebelum script.js.";
+    });
+    throw new Error("vocabulary.js tidak termuat.");
+}
 
 // ==============================
 // STATE
@@ -307,7 +206,7 @@ function openPage(pageName) {
     else if (pageName === "flashcard") showFlashcardMenu();
     else if (pageName === "listening") showListeningMenu();
     else if (pageName === "review") showReviewPage();
-    else if (pageName === "grammar") setPage("📝 Grammar", "Belajar tata bahasa.", "<p>Fitur ini sedang dalam pengembangan.</p>");
+    else if (pageName === "grammar") showGrammarPage();
     else { goHome(); return; }
 
     window.scrollTo(0, 0);
@@ -722,7 +621,7 @@ function showQuizResult() {
 }
 
 // ==============================
-// TYPING QUIZ (BARU)
+// TYPING QUIZ
 // ==============================
 function showTypingMenu() {
     let categoryOptions = `<option value="all">Semua kategori</option>`;
@@ -805,7 +704,7 @@ function renderTyping() {
             ${typingAnswered ? "disabled" : ""}
             onkeydown="if(event.key==='Enter'){submitTyping();}">
         ${typingAnswered ? `
-            <div style="margin-top:15px;padding:16px;border-radius:12px;background:${typingScore > 0 ? '#f0fdf4' : '#fef2f2'};">
+            <div style="margin-top:15px;padding:16px;border-radius:12px;background:#f0fdf4;">
                 <p style="font-size:13px;color:#718096;">Jawaban benar:</p>
                 <p style="font-size:18px;font-weight:700;color:#202b45;margin-top:4px;">${escapeHtml(q.correctAnswer)}</p>
             </div>
@@ -841,21 +740,12 @@ function submitTyping() {
     const isCorrect = normalizeText(userAnswer) === normalizeText(q.correctAnswer);
     if (isCorrect) typingScore++;
 
-    input.classList.add(isCorrect ? "correct" : "wrong");
-    input.disabled = true;
-
     updateSRS(q.correctWord, isCorrect);
     incrementDailyCount();
-
-    // Render ulang untuk tampilkan jawaban benar + tombol next
     renderTyping();
 }
 
-function nextTyping() {
-    typingAnswered = false;
-    typingIndex++;
-    renderTyping();
-}
+function nextTyping() { typingAnswered = false; typingIndex++; renderTyping(); }
 
 function showTypingResult() {
     const total = typingQuestions.length;
@@ -1186,6 +1076,140 @@ function startReviewQuiz() {
     if (!quizQuestions.length) { showToast("Tidak cukup kata untuk review."); return; }
     quizIndex = 0; quizScore = 0; quizAnswered = false;
     renderQuiz();
+}
+
+// ==============================
+// GRAMMAR (BARU — MATERI LENGKAP)
+// ==============================
+const grammarLessons = [
+    {
+        title: "Verb 'to be' (am / is / are)",
+        desc: "Kata kerja penghubung untuk menyatakan keadaan, identitas, atau profesi.",
+        rules: [
+            "I → am",
+            "He / She / It → is",
+            "You / We / They → are"
+        ],
+        examples: [
+            { en: "I am a student.", id: "Saya seorang murid." },
+            { en: "She is my sister.", id: "Dia adalah saudara perempuanku." },
+            { en: "They are at home.", id: "Mereka ada di rumah." }
+        ]
+    },
+    {
+        title: "Simple Present Tense",
+        desc: "Dipakai untuk kebiasaan, fakta umum, atau jadwal tetap.",
+        rules: [
+            "I / You / We / They + verb (bentuk dasar)",
+            "He / She / It + verb + s/es"
+        ],
+        examples: [
+            { en: "I eat breakfast every morning.", id: "Saya makan sarapan setiap pagi." },
+            { en: "She works in a bank.", id: "Dia bekerja di bank." }
+        ]
+    },
+    {
+        title: "Present Continuous Tense",
+        desc: "Dipakai untuk kegiatan yang sedang berlangsung sekarang.",
+        rules: [
+            "Subject + am/is/are + verb-ing",
+            "I → am + verb-ing",
+            "He/She/It → is + verb-ing",
+            "You/We/They → are + verb-ing"
+        ],
+        examples: [
+            { en: "I am reading a book.", id: "Saya sedang membaca buku." },
+            { en: "They are playing football.", id: "Mereka sedang bermain sepak bola." }
+        ]
+    },
+    {
+        title: "Simple Past Tense",
+        desc: "Dipakai untuk kejadian yang selesai di masa lalu.",
+        rules: [
+            "Subject + verb-2 (bentuk lampau)",
+            "Verb beraturan + ed (work → worked)",
+            "Verb tak beraturan berubah sendiri (go → went, eat → ate)"
+        ],
+        examples: [
+            { en: "I worked yesterday.", id: "Saya bekerja kemarin." },
+            { en: "She went to school.", id: "Dia pergi ke sekolah." }
+        ]
+    },
+    {
+        title: "Articles (a / an / the)",
+        desc: "Kata sandang yang dipakai sebelum kata benda.",
+        rules: [
+            "a → sebelum huruf konsonan (a book)",
+            "an → sebelum huruf vokal (an apple)",
+            "the → benda yang spesifik / sudah disebut sebelumnya (the book on the table)"
+        ],
+        examples: [
+            { en: "I have a cat.", id: "Saya punya seekor kucing." },
+            { en: "She ate an egg.", id: "Dia makan sebutir telur." },
+            { en: "The book is on the table.", id: "Buku itu ada di atas meja." }
+        ]
+    },
+    {
+        title: "Plural Nouns",
+        desc: "Cara mengubah kata benda menjadi bentuk jamak.",
+        rules: [
+            "Umumnya + s (book → books)",
+            "Berakhiran s, x, ch, sh → + es (box → boxes, watch → watches)",
+            "Berakhiran y setelah konsonan → y berubah jadi ies (city → cities)",
+            "Tidak beraturan: man → men, child → children, woman → women"
+        ],
+        examples: [
+            { en: "I have two books.", id: "Saya punya dua buku." },
+            { en: "There are many children.", id: "Ada banyak anak-anak." }
+        ]
+    },
+    {
+        title: "Pronouns (I, me, my, mine)",
+        desc: "Kata ganti yang berubah tergantung perannya di kalimat.",
+        rules: [
+            "Subject: I, you, he, she, it, we, they",
+            "Object: me, you, him, her, it, us, them",
+            "Possessive adjective: my, your, his, her, its, our, their",
+            "Possessive pronoun: mine, yours, his, hers, ours, theirs"
+        ],
+        examples: [
+            { en: "She gave me her book.", id: "Dia memberiku bukunya." },
+            { en: "This pen is mine.", id: "Pulpen ini milikku." }
+        ]
+    },
+    {
+        title: "Prepositions of Place (in, on, at)",
+        desc: "Kata depan untuk menyatakan posisi atau tempat.",
+        rules: [
+            "in → di dalam / di area besar (in the room, in Jakarta)",
+            "on → di atas permukaan (on the table, on the wall)",
+            "at → di titik spesifik (at the door, at school)"
+        ],
+        examples: [
+            { en: "The cat is in the box.", id: "Kucing itu ada di dalam kotak." },
+            { en: "My book is on the table.", id: "Buku saya ada di atas meja." },
+            { en: "I am at home.", id: "Saya ada di rumah." }
+        ]
+    }
+];
+
+function showGrammarPage() {
+    const html = grammarLessons.map((lesson, idx) => `
+        <div class="grammar-card">
+            <h3>${idx + 1}. ${escapeHtml(lesson.title)}</h3>
+            <p>${escapeHtml(lesson.desc)}</p>
+            <p style="font-weight:600;margin-top:8px;">Aturan:</p>
+            <ul style="margin:6px 0 8px 18px;font-size:13px;line-height:1.6;">
+                ${lesson.rules.map(r => `<li>${escapeHtml(r)}</li>`).join("")}
+            </ul>
+            ${lesson.examples.map(ex => `
+                <div class="example-en">${escapeHtml(ex.en)}</div>
+                <div class="example-id">${escapeHtml(ex.id)}</div>
+            `).join("")}
+        </div>
+    `).join("");
+
+    setPage("📝 Grammar", "Materi dasar tata bahasa Inggris.", html);
 }
 
 // ==============================
