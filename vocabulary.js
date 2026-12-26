@@ -1,0 +1,131 @@
+// ==============================
+// DATA KOSAKATA (100 KATA)
+// ==============================
+const vocabulary = [
+    // Basic English (13)
+    ["hello","halo","he-lo","Hello, my name is John.","Halo, nama saya John.","Basic English"],
+    ["goodbye","selamat tinggal","gud-bai","Goodbye, see you tomorrow.","Selamat tinggal, sampai besok.","Basic English"],
+    ["please","tolong atau silakan","pliz","Please help me.","Tolong bantu saya.","Basic English"],
+    ["thank","berterima kasih","thengk","Thank you for your help.","Terima kasih atas bantuanmu.","Basic English"],
+    ["sorry","maaf","so-ri","I am sorry.","Saya minta maaf.","Basic English"],
+    ["yes","ya","yes","Yes, I understand.","Ya, saya mengerti.","Basic English"],
+    ["no","tidak","no","No, thank you.","Tidak, terima kasih.","Basic English"],
+    ["excuse","permisi","eks-kyus","Excuse me, where is the bathroom?","Permisi, di mana kamar mandi?","Basic English"],
+    ["welcome","selamat datang","wel-kam","Welcome to my home.","Selamat datang di rumah saya.","Basic English"],
+    ["name","nama","neim","My name is Sarah.","Nama saya Sarah.","Basic English"],
+    ["morning","pagi","mor-ning","Good morning, everyone.","Selamat pagi, semuanya.","Basic English"],
+    ["night","malam","nait","Good night, sleep well.","Selamat malam, tidur nyenyak.","Basic English"],
+    ["today","hari ini","tu-dei","Today is a good day.","Hari ini adalah hari yang baik.","Basic English"],
+
+    // Daily Life (13)
+    ["wake","bangun","weik","I wake up early.","Saya bangun lebih awal.","Daily Life"],
+    ["sleep","tidur","slip","I sleep at night.","Saya tidur pada malam hari.","Daily Life"],
+    ["eat","makan","it","I eat breakfast.","Saya makan sarapan.","Daily Life"],
+    ["drink","minum","dringk","I drink water.","Saya minum air.","Daily Life"],
+    ["work","bekerja","werk","I work every day.","Saya bekerja setiap hari.","Daily Life"],
+    ["walk","berjalan","wok","I walk to school.","Saya berjalan ke sekolah.","Daily Life"],
+    ["run","berlari","ran","She runs every morning.","Dia berlari setiap pagi.","Daily Life"],
+    ["read","membaca","rid","I read a book every night.","Saya membaca buku setiap malam.","Daily Life"],
+    ["write","menulis","rait","He writes a letter.","Dia menulis surat.","Daily Life"],
+    ["buy","membeli","bai","I buy food at the market.","Saya membeli makanan di pasar.","Daily Life"],
+    ["cook","memasak","kuk","My mother cooks dinner.","Ibu saya memasak makan malam.","Daily Life"],
+    ["clean","membersihkan","klin","I clean my room.","Saya membersihkan kamar saya.","Daily Life"],
+    ["wash","mencuci","wos","She washes the dishes.","Dia mencuci piring.","Daily Life"],
+
+    // People & Family (13)
+    ["person","orang","per-sen","She is a kind person.","Dia orang yang baik.","People & Family"],
+    ["family","keluarga","fe-mi-li","My family is happy.","Keluarga saya bahagia.","People & Family"],
+    ["father","ayah","fa-dher","My father is working.","Ayah saya sedang bekerja.","People & Family"],
+    ["mother","ibu","ma-dher","My mother is cooking.","Ibu saya sedang memasak.","People & Family"],
+    ["friend","teman","frend","He is my friend.","Dia teman saya.","People & Family"],
+    ["brother","saudara laki-laki","bra-dher","My brother plays football.","Saudara laki-laki saya bermain sepak bola.","People & Family"],
+    ["sister","saudara perempuan","sis-ter","My sister is a teacher.","Saudara perempuan saya seorang guru.","People & Family"],
+    ["child","anak","chaild","The child is playing.","Anak itu sedang bermain.","People & Family"],
+    ["man","laki-laki","men","That man is tall.","Laki-laki itu tinggi.","People & Family"],
+    ["woman","perempuan","wo-men","That woman is kind.","Perempuan itu baik.","People & Family"],
+    ["boy","anak laki-laki","boi","The boy is smart.","Anak laki-laki itu pintar.","People & Family"],
+    ["girl","anak perempuan","gerl","The girl is singing.","Anak perempuan itu bernyanyi.","People & Family"],
+    ["baby","bayi","bei-bi","The baby is sleeping.","Bayi itu sedang tidur.","People & Family"],
+
+    // Food & Health (13)
+    ["food","makanan","fud","This food is delicious.","Makanan ini lezat.","Food & Health"],
+    ["water","air","wo-ter","Water is important.","Air itu penting.","Food & Health"],
+    ["rice","beras atau nasi","rais","I eat rice every day.","Saya makan nasi setiap hari.","Food & Health"],
+    ["fruit","buah","frut","Fruit is healthy.","Buah itu menyehatkan.","Food & Health"],
+    ["healthy","sehat","hel-thi","Healthy food is important.","Makanan sehat itu penting.","Food & Health"],
+    ["meat","daging","mit","I eat meat for dinner.","Saya makan daging untuk makan malam.","Food & Health"],
+    ["bread","roti","bred","She buys bread every morning.","Dia membeli roti setiap pagi.","Food & Health"],
+    ["milk","susu","milk","I drink milk every morning.","Saya minum susu setiap pagi.","Food & Health"],
+    ["sick","sakit","sik","I am sick today.","Saya sakit hari ini.","Food & Health"],
+    ["medicine","obat","me-di-sin","Take your medicine.","Minum obatmu.","Food & Health"],
+    ["vegetable","sayur","vej-te-bel","Vegetables are good for you.","Sayur baik untukmu.","Food & Health"],
+    ["egg","telur","eg","I eat an egg for breakfast.","Saya makan telur untuk sarapan.","Food & Health"],
+    ["fish","ikan","fish","We eat fish on Friday.","Kami makan ikan hari Jumat.","Food & Health"],
+
+    // Education (13)
+    ["book","buku","buk","I read a book.","Saya membaca buku.","Education"],
+    ["learn","belajar","lern","I learn English.","Saya belajar bahasa Inggris.","Education"],
+    ["study","belajar atau mempelajari","sta-di","I study every day.","Saya belajar setiap hari.","Education"],
+    ["teacher","guru","ti-cher","The teacher is kind.","Guru itu baik.","Education"],
+    ["student","murid atau siswa","stu-dent","The student reads a book.","Murid itu membaca buku.","Education"],
+    ["school","sekolah","skul","My school is big.","Sekolah saya besar.","Education"],
+    ["class","kelas","klas","The class starts at 8.","Kelas dimulai jam 8.","Education"],
+    ["lesson","pelajaran","le-sen","The lesson is interesting.","Pelajaran itu menarik.","Education"],
+    ["homework","pekerjaan rumah","hom-werk","I do my homework.","Saya mengerjakan PR.","Education"],
+    ["test","ujian","test","We have a test today.","Kami ada ujian hari ini.","Education"],
+    ["pen","pulpen","pen","May I borrow your pen?","Boleh saya pinjam pulpenmu?","Education"],
+    ["paper","kertas","pei-per","Write on this paper.","Tulis di kertas ini.","Education"],
+    ["word","kata","werd","This word is new.","Kata ini baru.","Education"],
+
+    // Economics (13)
+    ["economy","perekonomian","i-ko-no-mi","The economy is growing.","Perekonomian sedang berkembang.","Economics"],
+    ["money","uang","ma-ni","Money is used to buy goods.","Uang digunakan untuk membeli barang.","Economics"],
+    ["goods","barang","gudz","People buy goods every day.","Orang membeli barang setiap hari.","Economics"],
+    ["services","jasa atau layanan","ser-vi-siz","Doctors provide services.","Dokter menyediakan layanan.","Economics"],
+    ["market","pasar","mar-ket","The market sells many products.","Pasar menjual banyak produk.","Economics"],
+    ["price","harga","prais","The price is high.","Harganya mahal.","Economics"],
+    ["cost","biaya","kost","The cost of food is rising.","Biaya makanan sedang meningkat.","Economics"],
+    ["value","nilai","val-yu","This product has great value.","Produk ini memiliki nilai yang tinggi.","Economics"],
+    ["income","pendapatan","in-kam","Her income is increasing.","Pendapatannya sedang meningkat.","Economics"],
+    ["wealth","kekayaan","welth","Wealth can grow over time.","Kekayaan dapat bertambah seiring waktu.","Economics"],
+    ["business","bisnis atau usaha","biz-nes","He owns a small business.","Dia memiliki usaha kecil.","Economics"],
+    ["profit","keuntungan","pro-fit","The company made a profit.","Perusahaan memperoleh keuntungan.","Economics"],
+    ["loss","kerugian","los","The business had a loss.","Bisnis tersebut mengalami kerugian.","Economics"],
+
+    // Business (11)
+    ["company","perusahaan","kam-pe-ni","The company is growing.","Perusahaan itu berkembang.","Business"],
+    ["customer","pelanggan","kas-te-mer","The customer buys a product.","Pelanggan membeli produk.","Business"],
+    ["product","produk","pro-dakt","This product is useful.","Produk ini berguna.","Business"],
+    ["sales","penjualan","seils","Sales are increasing.","Penjualan sedang meningkat.","Business"],
+    ["manager","manajer","me-ne-jer","The manager leads the team.","Manajer memimpin tim.","Business"],
+    ["employee","karyawan","em-plo-yi","The employee works hard.","Karyawan itu bekerja keras.","Business"],
+    ["office","kantor","o-fis","I work in an office.","Saya bekerja di kantor.","Business"],
+    ["meeting","rapat","mi-ting","The meeting starts at 9.","Rapat dimulai jam 9.","Business"],
+    ["team","tim","tim","Our team is strong.","Tim kami kuat.","Business"],
+    ["client","klien","klai-en","The client is happy.","Klien itu senang.","Business"],
+    ["deadline","tenggat waktu","ded-lain","The deadline is tomorrow.","Tenggat waktunya besok.","Business"],
+
+    // Finance & Investing (11)
+    ["invest","berinvestasi","in-vest","I invest for the future.","Saya berinvestasi untuk masa depan.","Finance & Investing"],
+    ["stock","saham","stok","He buys company stock.","Dia membeli saham perusahaan.","Finance & Investing"],
+    ["dividend","dividen","di-vi-den","The company pays a dividend.","Perusahaan membayar dividen.","Finance & Investing"],
+    ["risk","risiko","risk","Every investment has risk.","Setiap investasi memiliki risiko.","Finance & Investing"],
+    ["return","imbal hasil","ri-tern","The investment has a good return.","Investasi itu memiliki imbal hasil yang baik.","Finance & Investing"],
+    ["bank","bank","benk","I save money in the bank.","Saya menabung di bank.","Finance & Investing"],
+    ["save","menabung","seiv","I save money every month.","Saya menabung setiap bulan.","Finance & Investing"],
+    ["loan","pinjaman","loun","He takes a loan from the bank.","Dia mengambil pinjaman dari bank.","Finance & Investing"],
+    ["interest","bunga","in-trest","The bank gives interest.","Bank memberikan bunga.","Finance & Investing"],
+    ["debt","utang","det","He has a lot of debt.","Dia punya banyak utang.","Finance & Investing"],
+    ["tax","pajak","teks","We must pay tax.","Kita harus membayar pajak.","Finance & Investing"]
+];
+
+const categories = {
+    "Basic English":"Kosakata dasar bahasa Inggris.",
+    "Daily Life":"Kosakata aktivitas sehari-hari.",
+    "People & Family":"Kosakata orang dan keluarga.",
+    "Food & Health":"Kosakata makanan dan kesehatan.",
+    "Education":"Kosakata pendidikan.",
+    "Economics":"Kosakata ekonomi.",
+    "Business":"Kosakata bisnis.",
+    "Finance & Investing":"Kosakata keuangan dan investasi."
+};
