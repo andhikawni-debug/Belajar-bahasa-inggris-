@@ -1,44 +1,89 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2878e5">
+    <meta name="description" content="Belajar bahasa Inggris dari nol dengan English Master.">
     <title>English Master</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="header">
+    <header class="header">
         <h1>English Master</h1>
         <p>Belajar bahasa Inggris dari nol</p>
-    </div>
+    </header>
 
-    <div class="welcome">
-        <h2>Selamat datang!</h2>
-        <p>Mulai perjalanan belajar bahasa Inggrismu.</p>
-    </div>
+    <main>
+        <section class="welcome">
+            <h2>Selamat datang!</h2>
+            <p>Belajar sedikit demi sedikit, sampai bisa membaca buku berbahasa Inggris.</p>
+        </section>
 
-    <div class="menu">
-        <div class="menu-item">
-            <h3>Vocabulary</h3>
-            <p>Belajar kosakata</p>
-        </div>
+        <section class="daily-progress">
+            <h2>Perkembangan Belajar</h2>
+            <p>Target awal: 1.000 kosakata</p>
+            <div class="progress-bar">
+                <div id="progress-fill"></div>
+            </div>
+            <p id="progress-text">0 dari 1.000 kata dipelajari</p>
+        </section>
 
-        <div class="menu-item">
-            <h3>Listening</h3>
-            <p>Belajar mendengar</p>
-        </div>
+        <section class="learning-menu">
+            <h2>Menu Belajar</h2>
 
-        <div class="menu-item">
-            <h3>Word Quiz</h3>
-            <p>Susun kata</p>
-        </div>
+            <div class="menu">
+                <button class="menu-item" onclick="openPage('vocabulary')">
+                    <span>📚</span>
+                    <h3>Vocabulary</h3>
+                    <p>Belajar kosakata</p>
+                </button>
 
-        <div class="menu-item">
-            <h3>Progress</h3>
-            <p>Lihat perkembangan</p>
-        </div>
-    </div>
+                <button class="menu-item" onclick="openPage('listening')">
+                    <span>🎧</span>
+                    <h3>Listening</h3>
+                    <p>Latihan mendengar</p>
+                </button>
+
+                <button class="menu-item" onclick="openPage('quiz')">
+                    <span>🧩</span>
+                    <h3>Word Quiz</h3>
+                    <p>Susun kata</p>
+                </button>
+
+                <button class="menu-item" onclick="openPage('grammar')">
+                    <span>📝</span>
+                    <h3>Grammar</h3>
+                    <p>Belajar tata bahasa</p>
+                </button>
+
+                <button class="menu-item" onclick="openPage('reading')">
+                    <span>📖</span>
+                    <h3>Reading</h3>
+                    <p>Latihan membaca</p>
+                </button>
+
+                <button class="menu-item" onclick="openPage('progress')">
+                    <span>📊</span>
+                    <h3>Progress</h3>
+                    <p>Lihat perkembangan</p>
+                </button>
+            </div>
+        </section>
+
+        <section id="learning-page" hidden>
+            <button onclick="goHome()">← Kembali</button>
+            <h2 id="page-title"></h2>
+            <p id="page-description"></p>
+            <div id="page-content"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>English Master · Belajar setiap hari</p>
+    </footer>
 
     <script src="script.js"></script>
 </body>
