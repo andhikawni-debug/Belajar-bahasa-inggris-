@@ -491,7 +491,7 @@ function showProgress() {
 }
 
 // ==============================
-// SRS
+// SRS (SUDAH DIPERBAIKI)
 // ==============================
 function updateSRS(word, isCorrect) {
     if (!srsData[word]) srsData[word] = { box: 1, due: 0, correct: 0, wrong: 0 };
@@ -506,7 +506,8 @@ function updateSRS(word, isCorrect) {
     } else {
         entry.wrong++;
         entry.box = 1;
-        entry.due = Date.now() + 86400000;
+        // ✅ PERBAIKAN: salah = langsung due sekarang, bukan besok
+        entry.due = Date.now();
     }
     saveSRS();
 
@@ -596,6 +597,10 @@ function renderQuiz() {
             ${escapeHtml(opt)}</button>`;
     }).join("");
 
+    // ✅ PERBAIKAN: pakai data-attribute, bukan escapeAttr di dalam onclick
+    const speakText = q.isEnToId ? q.question : q.correctAnswer;
+    const speakEncoded = encodeURIComponent(speakText);
+
     setPage("🧩 Word Quiz", "Jawab soal dengan benar.", `
         <button onclick="showQuizMenu()" style="margin-bottom:15px;">← Kembali ke pengaturan</button>
         <div style="background:#f8f9fc;padding:12px;border-radius:10px;margin-bottom:15px;">
@@ -605,7 +610,7 @@ function renderQuiz() {
         <div style="background:#f1f5ff;padding:22px;border-radius:16px;margin-bottom:15px;">
             <p style="color:#718096;font-size:12px;">${q.isEnToId ? "Apa arti kata berikut?" : "Apa bahasa Inggris dari kata berikut?"}</p>
             <h2 style="margin-top:10px;font-size:24px;color:#2878e5;">${escapeHtml(q.question)}</h2>
-            <button onclick="speakWord('${escapeAttr(q.isEnToId ? q.question : q.correctAnswer)}')"
+            <button onclick="speakWord(decodeURIComponent('${speakEncoded}'))"
                 style="margin-top:10px;padding:8px 14px;font-size:13px;">🔊 Dengarkan</button>
         </div>
         <div>${optionsHtml}</div>
@@ -816,6 +821,8 @@ function renderListening() {
             ${escapeHtml(opt)}</button>`;
     }).join("");
 
+    const speakEncoded = encodeURIComponent(q.word);
+
     setPage("🎧 Listening", "Dengar, lalu jawab.", `
         <button onclick="showListeningMenu()" style="margin-bottom:15px;">← Kembali ke pengaturan</button>
         <div style="background:#f8f9fc;padding:12px;border-radius:10px;margin-bottom:15px;">
@@ -824,7 +831,7 @@ function renderListening() {
         </div>
         <div style="background:#f1f5ff;padding:22px;border-radius:16px;margin-bottom:15px;text-align:center;">
             <p style="color:#718096;font-size:12px;margin-bottom:14px;">Dengarkan kata berikut, lalu pilih artinya:</p>
-            <button onclick="speakWord('${escapeAttr(q.word)}')"
+            <button onclick="speakWord(decodeURIComponent('${speakEncoded}'))"
                 style="padding:16px 28px;background:#2878e5;color:white;border:0;border-radius:12px;font-size:16px;font-weight:600;">
                 🔊 Putar Audio</button>
         </div>
