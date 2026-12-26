@@ -212,7 +212,7 @@ const vocabulary = [
     ["bond","obligasi","bond","Government bonds are safe.","Obligasi pemerintah itu aman.","Finance & Investing"],
     ["share","saham atau bagian","sher","He bought many shares.","Dia membeli banyak saham.","Finance & Investing"],
     ["capital","modal","ka-pi-tal","They need more capital.","Mereka butuh lebih banyak modal.","Finance & Investing"],
-    ["inflation","inflasi","in-flei-shen","Inflation affects the value of money.","Inflasi memengaruhi nilai uang.","Finance & Investing"],
+    ["inflation rate","tingkat inflasi","in-flei-shen reit","The inflation rate is rising.","Tingkat inflasi sedang naik.","Finance & Investing"],
     ["insurance","asuransi","in-shu-rens","Insurance protects your family.","Asuransi melindungi keluargamu.","Finance & Investing"],
     ["pension","pensiun","pen-shen","He saves for his pension.","Dia menabung untuk pensiun.","Finance & Investing"],
     ["wealthy","kaya","wel-thi","He is a wealthy man.","Dia adalah pria kaya.","Finance & Investing"],
