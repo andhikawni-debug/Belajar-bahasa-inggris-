@@ -82,3 +82,7 @@ const savedProgress = Number(
 updateProgress(savedProgress);
 
 console.log("English Master berhasil dijalankan!");
+
+// TES JAVASCRIPT
+alert("JavaScript berhasil dijalankan!");
+console.log("Tes berhasil!");
