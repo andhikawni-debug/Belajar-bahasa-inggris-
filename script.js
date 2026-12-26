@@ -85,11 +85,22 @@ const categories = {
 
 let currentCategory = "";
 let currentWord = 0;
-let learnedWords = JSON.parse(
-    localStorage.getItem("englishMasterLearnedWords") || "[]"
-);
+
+let learnedWords = [];
+
+try {
+    learnedWords = JSON.parse(
+        localStorage.getItem("englishMasterLearnedWords") || "[]"
+    );
+} catch (error) {
+    learnedWords = [];
+}
 
 if (!Array.isArray(learnedWords)) learnedWords = [];
+
+// ==============================
+// DATA KOSAKATA
+// ==============================
 
 function getWords() {
     return vocabulary
@@ -110,6 +121,10 @@ function setPage(title, description, content) {
     document.getElementById("page-content").innerHTML = content;
 }
 
+// ==============================
+// NAVIGASI
+// ==============================
+
 function openPage(pageName) {
     document.querySelector(".welcome").hidden = true;
     document.querySelector(".daily-progress").hidden = true;
@@ -121,10 +136,11 @@ function openPage(pageName) {
         showCategories();
     } else if (pageName === "progress") {
         showProgress();
+    } else if (pageName === "quiz") {
+        showQuizMenu();
     } else {
         const pages = {
             listening:["🎧 Listening","Latihan mendengarkan."],
-            quiz:["🧩 Word Quiz","Uji kemampuan kosakata."],
             grammar:["📝 Grammar","Belajar tata bahasa."],
             reading:["📖 Reading","Latihan membaca."]
         };
@@ -141,13 +157,19 @@ function openPage(pageName) {
     window.scrollTo(0,0);
 }
 
+// ==============================
+// VOCABULARY
+// ==============================
+
 function showCategories() {
     let html = `<div style="display:grid;gap:12px;margin-top:15px;">`;
 
     Object.keys(categories).forEach(category => {
         const words = vocabulary.filter(item => item[5] === category);
         const learned = words.filter(item => learnedWords.includes(item[0])).length;
-        const percent = words.length ? Math.round(learned / words.length * 100) : 0;
+        const percent = words.length
+            ? Math.round(learned / words.length * 100)
+            : 0;
 
         html += `
             <button onclick="selectCategory('${category}')"
@@ -163,7 +185,11 @@ function showCategories() {
 
     html += "</div>";
 
-    setPage("📚 Vocabulary","Pilih kategori kosakata yang ingin dipelajari.",html);
+    setPage(
+        "📚 Vocabulary",
+        "Pilih kategori kosakata yang ingin dipelajari.",
+        html
+    );
 }
 
 function selectCategory(category) {
@@ -243,7 +269,12 @@ function showVocabulary() {
         </div>
     `;
 
-    setPage("📚 " + currentCategory,"Belajar dan cari kosakata.",html);
+    setPage(
+        "📚 " + currentCategory,
+        "Belajar dan cari kosakata.",
+        html
+    );
+
     renderWordList();
 }
 
@@ -272,30 +303,32 @@ function renderWordList() {
         return matchesSearch && matchesFilter;
     });
 
+    let html = `
+        <p style="font-size:12px;color:#718096;margin-bottom:10px;">
+            ${results.length} kosakata ditemukan
+        </p>
+    `;
+
     if (!results.length) {
-        list.innerHTML = `
+        html += `
             <p style="padding:15px;background:#f1f5ff;border-radius:10px;">
                 Kosakata tidak ditemukan.
             </p>`;
-        return;
+    } else {
+        html += results.map(item => `
+            <button onclick="openWordByName('${item.word}')"
+                style="width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:13px;margin-bottom:8px;border:0;border-radius:10px;background:#f1f5ff;color:#202b45;">
+                <span>
+                    <strong>${item.word}</strong>
+                    <br>
+                    <small>${item.meaning}</small>
+                </span>
+                <span>${learnedWords.includes(item.word) ? "✓" : "○"}</span>
+            </button>
+        `).join("");
     }
 
-    list.innerHTML = results.map(item => `
-        <button onclick="openWordByName('${item.word}')"
-            style="width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:13px;margin-bottom:8px;border:0;border-radius:10px;background:#f1f5ff;color:#202b45;">
-            <span>
-                <strong>${item.word}</strong>
-                <br>
-                <small>${item.meaning}</small>
-            </span>
-            <span>${learnedWords.includes(item.word) ? "✓" : "○"}</span>
-        </button>
-    `).join("");
-
-    const count = document.createElement("p");
-    count.textContent = results.length + " kosakata ditemukan";
-    count.style.cssText = "font-size:12px;color:#718096;margin-bottom:10px;";
-    list.prepend(count);
+    list.innerHTML = html;
 }
 
 function openWordByName(word) {
@@ -360,50 +393,132 @@ function toggleLearned() {
     updateProgress();
 }
 
-function showProgress() {
-    const learned = vocabulary.filter(
-        item => learnedWords.includes(item[0])
-    ).length;
+// ==============================
+// WORD QUIZ
+// ==============================
 
-    let html = `
-        <h2>${learned} dari ${vocabulary.length} kata percobaan dipelajari</h2>
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let quizCorrectCount = 0;
+let quizDirection = "mixed";
+let quizPool = [];
+
+function showQuizMenu() {
+    let categoryOptions = `
+        <option value="all">Semua kategori</option>
     `;
 
     Object.keys(categories).forEach(category => {
-        const words = vocabulary.filter(item => item[5] === category);
-        const count = words.filter(item => learnedWords.includes(item[0])).length;
-
-        html += `
-            <p style="margin-top:15px;">
-                <strong>${category}</strong>: ${count}/${words.length} kata
-            </p>`;
+        categoryOptions += `
+            <option value="${category}">${category}</option>
+        `;
     });
 
-    setPage("📊 Progress","Perkembangan belajar kosakatamu.",html);
+    const html = `
+        <div style="background:#f1f5ff;padding:20px;border-radius:15px;">
+            <h3 style="margin-bottom:10px;">🧩 Siap menguji kemampuanmu?</h3>
+            <p style="color:#64748b;font-size:14px;">
+                Jawab pertanyaan berdasarkan kosakata yang sudah tersedia.
+            </p>
+        </div>
+
+        <div style="margin-top:20px;">
+            <label><strong>Pilih kategori</strong></label>
+            <select id="quiz-category"
+                style="width:100%;padding:13px;margin-top:8px;border:1px solid #ccd5e5;border-radius:10px;">
+                ${categoryOptions}
+            </select>
+        </div>
+
+        <div style="margin-top:18px;">
+            <label><strong>Tingkat kesulitan</strong></label>
+            <select id="quiz-level"
+                style="width:100%;padding:13px;margin-top:8px;border:1px solid #ccd5e5;border-radius:10px;">
+                <option value="5">Mudah - 5 soal</option>
+                <option value="10" selected>Normal - 10 soal</option>
+                <option value="15">Sulit - 15 soal</option>
+            </select>
+        </div>
+
+        <div style="margin-top:18px;">
+            <label><strong>Jenis pertanyaan</strong></label>
+            <select id="quiz-direction"
+                style="width:100%;padding:13px;margin-top:8px;border:1px solid #ccd5e5;border-radius:10px;">
+                <option value="mixed">Campuran</option>
+                <option value="english">Inggris ke Indonesia</option>
+                <option value="indonesia">Indonesia ke Inggris</option>
+            </select>
+        </div>
+
+        <button onclick="startQuiz()"
+            style="width:100%;padding:15px;margin-top:25px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:bold;">
+            Mulai Kuis →
+        </button>
+
+        <button onclick="goHome()"
+            style="width:100%;padding:12px;margin-top:10px;">
+            ← Kembali ke Menu
+        </button>
+
+        <p style="font-size:12px;color:#718096;margin-top:15px;">
+            Catatan: jumlah soal akan disesuaikan jika kategori memiliki kosakata lebih sedikit.
+        </p>
+    `;
+
+    setPage(
+        "🧩 Word Quiz",
+        "Pilih pengaturan kuis sebelum mulai.",
+        html
+    );
 }
 
-function updateProgress() {
-    const learned = vocabulary.filter(
-        item => learnedWords.includes(item[0])
-    ).length;
+function shuffleArray(array) {
+    const result = [...array];
 
-    const fill = document.getElementById("progress-fill");
-    const text = document.getElementById("progress-text");
+    for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+    }
 
-    if (fill) fill.style.width = Math.min(100, learned / 1000 * 100) + "%";
-    if (text) text.textContent = learned + " kata dipelajari";
+    return result;
 }
 
-function goHome() {
-    document.querySelector(".welcome").hidden = false;
-    document.querySelector(".daily-progress").hidden = false;
-    document.querySelector(".learning-menu").hidden = false;
-    document.getElementById("learning-page").hidden = true;
+function startQuiz() {
+    const category = document.getElementById("quiz-category").value;
+    const level = Number(document.getElementById("quiz-level").value);
+    quizDirection = document.getElementById("quiz-direction").value;
 
-    updateProgress();
-    window.scrollTo(0,0);
-}
+    quizPool = category === "all"
+        ? vocabulary.map(item => ({
+            word:item[0],
+            meaning:item[1]
+        }))
+        : vocabulary
+            .filter(item => item[5] === category)
+            .map(item => ({
+                word:item[0],
+                meaning:item[1]
+            }));
 
-updateProgress();
+    if (quizPool.length < 4) {
+        alert("Kategori ini belum memiliki cukup kosakata untuk kuis.");
+        return;
+    }
 
-console.log("English Master: pencarian dan filter aktif!");
+    const selectedWords = shuffleArray(quizPool)
+        .slice(0, Math.min(level, quizPool.length));
+
+    quizQuestions = selectedWords.map(item => {
+        let direction = quizDirection;
+
+        if (direction === "mixed") {
+            direction = Math.random() < 0.5
+                ? "english"
+                : "indonesia";
+        }
+
+        const correctAnswer = direction === "english"
+            ? item.meaning
+            : i
