@@ -107,7 +107,7 @@ let dailyStats = { date: "", count: 0 };
 let streakData = { streak: 0, lastDate: "" };
 
 // ==============================
-// INIT
+// INIT (dengan pembersihan data lama)
 // ==============================
 try {
     const stored = localStorage.getItem("englishMasterLearnedWords");
@@ -115,10 +115,26 @@ try {
     if (!Array.isArray(learnedWords)) learnedWords = [];
 } catch (e) { learnedWords = []; }
 
+// Baca SRS lama, tapi bersihkan entri yang formatnya rusak
 try {
     const storedSrs = localStorage.getItem("englishMasterSRS");
-    srsData = storedSrs ? JSON.parse(storedSrs) : {};
-    if (typeof srsData !== "object" || srsData === null) srsData = {};
+    const raw = storedSrs ? JSON.parse(storedSrs) : {};
+    srsData = {};
+    if (raw && typeof raw === "object") {
+        Object.keys(raw).forEach(word => {
+            const item = raw[word];
+            if (item && typeof item === "object" &&
+                typeof item.box === "number" &&
+                typeof item.due === "number" &&
+                typeof item.correct === "number" &&
+                typeof item.wrong === "number") {
+                // ✅ Bersihkan due lama yang tidak masuk akal (lebih dari 365 hari ke depan)
+                const maxFuture = Date.now() + 365 * 86400000;
+                if (item.due > maxFuture) item.due = Date.now();
+                srsData[word] = item;
+            }
+        });
+    }
 } catch (e) { srsData = {}; }
 
 try {
@@ -491,7 +507,7 @@ function showProgress() {
 }
 
 // ==============================
-// SRS (SUDAH DIPERBAIKI)
+// SRS (FINAL — LOGIKA SIMPEL & PASTI JALAN)
 // ==============================
 function updateSRS(word, isCorrect) {
     if (!srsData[word]) srsData[word] = { box: 1, due: 0, correct: 0, wrong: 0 };
@@ -506,8 +522,7 @@ function updateSRS(word, isCorrect) {
     } else {
         entry.wrong++;
         entry.box = 1;
-        // ✅ PERBAIKAN: salah = langsung due sekarang, bukan besok
-        entry.due = Date.now();
+        entry.due = Date.now(); // langsung due sekarang
     }
     saveSRS();
 
@@ -516,6 +531,18 @@ function updateSRS(word, isCorrect) {
         saveLearnedWords();
         updateProgress();
     }
+}
+
+// Fungsi bantu: apakah kata masuk antrian review?
+function isWordDueForReview(word) {
+    const srs = srsData[word];
+    if (!srs) return false;
+    // ✅ KUNCI PERBAIKAN: kalau pernah salah, SELALU masuk review
+    if (srs.wrong > 0 && srs.wrong >= srs.correct) return true;
+    // Kalau due sudah lewat, masuk review
+    if (srs.due <= Date.now()) return true;
+    // Selain itu belum due
+    return false;
 }
 
 // ==============================
@@ -597,7 +624,6 @@ function renderQuiz() {
             ${escapeHtml(opt)}</button>`;
     }).join("");
 
-    // ✅ PERBAIKAN: pakai data-attribute, bukan escapeAttr di dalam onclick
     const speakText = q.isEnToId ? q.question : q.correctAnswer;
     const speakEncoded = encodeURIComponent(speakText);
 
@@ -874,13 +900,14 @@ function showListeningResult() {
 }
 
 // ==============================
-// REVIEW
+// REVIEW (FINAL — PAKAI isWordDueForReview)
 // ==============================
 function showReviewPage() {
-    const now = Date.now();
+    // ✅ Ambil semua kata yang masuk antrian review (pakai fungsi bantu)
     const dueWords = vocabulary
-        .filter(item => { const srs = srsData[item[0]]; return srs && srs.due <= now; })
+        .filter(item => isWordDueForReview(item[0]))
         .map(item => ({ word: item[0], meaning: item[1], srs: srsData[item[0]] }));
+
     const totalTracked = Object.keys(srsData).length;
 
     if (!totalTracked) {
@@ -899,7 +926,7 @@ function showReviewPage() {
         setPage("🔁 Review", "Kata yang perlu diulang hari ini.", `
             <div style="background:#f1f5ff;padding:25px;border-radius:16px;text-align:center;">
                 <h1 style="font-size:48px;margin-bottom:10px;">✅</h1>
-                <p>Tidak ada review yang due hari ini.</p>
+                <p>Tidak ada review yang perlu diulang.</p>
                 <p style="font-size:13px;color:#718096;margin-top:10px;">Total kata di sistem SRS: ${totalTracked}</p>
             </div>
             <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>
@@ -918,7 +945,7 @@ function showReviewPage() {
 
     setPage("🔁 Review", `${dueWords.length} kata perlu diulang.`, `
         <div style="background:#fef3c7;padding:14px;border-radius:12px;margin-bottom:15px;font-size:13px;color:#92400e;">
-            <strong>${dueWords.length} kata</strong> sudah waktunya diulang.
+            <strong>${dueWords.length} kata</strong> masuk antrian review.
         </div>
         <div style="margin-bottom:15px;">${listHtml}</div>
         <button onclick="startReviewQuiz()" style="width:100%;padding:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Review (${dueWords.length} kata)</button>
@@ -927,12 +954,14 @@ function showReviewPage() {
 }
 
 function startReviewQuiz() {
-    const now = Date.now();
     const dueWords = vocabulary
-        .filter(item => { const srs = srsData[item[0]]; return srs && srs.due <= now; })
+        .filter(item => isWordDueForReview(item[0]))
         .map(item => ({ word: item[0], meaning: item[1], category: item[5] }));
 
-    if (dueWords.length < 4) { showToast("Butuh minimal 4 kata untuk review."); return; }
+    if (dueWords.length < 4) {
+        showToast("Butuh minimal 4 kata. Main quiz dulu ya!");
+        return;
+    }
 
     quizPool = dueWords;
     quizQuestions = [];
