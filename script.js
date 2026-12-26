@@ -1,37 +1,68 @@
 // ==============================
-// DATA
+// DATA (80 kata, 10 per kategori)
 // ==============================
 const vocabulary = [
+    // Basic English (10)
     ["hello","halo","he-lo","Hello, my name is John.","Halo, nama saya John.","Basic English"],
     ["goodbye","selamat tinggal","gud-bai","Goodbye, see you tomorrow.","Selamat tinggal, sampai besok.","Basic English"],
     ["please","tolong atau silakan","pliz","Please help me.","Tolong bantu saya.","Basic English"],
     ["thank","berterima kasih","thengk","Thank you for your help.","Terima kasih atas bantuanmu.","Basic English"],
     ["sorry","maaf","so-ri","I am sorry.","Saya minta maaf.","Basic English"],
+    ["yes","ya","yes","Yes, I understand.","Ya, saya mengerti.","Basic English"],
+    ["no","tidak","no","No, thank you.","Tidak, terima kasih.","Basic English"],
+    ["excuse","permisi","eks-kyus","Excuse me, where is the bathroom?","Permisi, di mana kamar mandi?","Basic English"],
+    ["welcome","selamat datang","wel-kam","Welcome to my home.","Selamat datang di rumah saya.","Basic English"],
+    ["name","nama","neim","My name is Sarah.","Nama saya Sarah.","Basic English"],
 
+    // Daily Life (10)
     ["wake","bangun","weik","I wake up early.","Saya bangun lebih awal.","Daily Life"],
     ["sleep","tidur","slip","I sleep at night.","Saya tidur pada malam hari.","Daily Life"],
     ["eat","makan","it","I eat breakfast.","Saya makan sarapan.","Daily Life"],
     ["drink","minum","dringk","I drink water.","Saya minum air.","Daily Life"],
     ["work","bekerja","werk","I work every day.","Saya bekerja setiap hari.","Daily Life"],
+    ["walk","berjalan","wok","I walk to school.","Saya berjalan ke sekolah.","Daily Life"],
+    ["run","berlari","ran","She runs every morning.","Dia berlari setiap pagi.","Daily Life"],
+    ["read","membaca","rid","I read a book every night.","Saya membaca buku setiap malam.","Daily Life"],
+    ["write","menulis","rait","He writes a letter.","Dia menulis surat.","Daily Life"],
+    ["buy","membeli","bai","I buy food at the market.","Saya membeli makanan di pasar.","Daily Life"],
 
+    // People & Family (10)
     ["person","orang","per-sen","She is a kind person.","Dia orang yang baik.","People & Family"],
     ["family","keluarga","fe-mi-li","My family is happy.","Keluarga saya bahagia.","People & Family"],
     ["father","ayah","fa-dher","My father is working.","Ayah saya sedang bekerja.","People & Family"],
     ["mother","ibu","ma-dher","My mother is cooking.","Ibu saya sedang memasak.","People & Family"],
     ["friend","teman","frend","He is my friend.","Dia teman saya.","People & Family"],
+    ["brother","saudara laki-laki","bra-dher","My brother plays football.","Saudara laki-laki saya bermain sepak bola.","People & Family"],
+    ["sister","saudara perempuan","sis-ter","My sister is a teacher.","Saudara perempuan saya seorang guru.","People & Family"],
+    ["child","anak","chaild","The child is playing.","Anak itu sedang bermain.","People & Family"],
+    ["man","laki-laki","men","That man is tall.","Laki-laki itu tinggi.","People & Family"],
+    ["woman","perempuan","wo-men","That woman is kind.","Perempuan itu baik.","People & Family"],
 
+    // Food & Health (10)
     ["food","makanan","fud","This food is delicious.","Makanan ini lezat.","Food & Health"],
     ["water","air","wo-ter","Water is important.","Air itu penting.","Food & Health"],
     ["rice","beras atau nasi","rais","I eat rice every day.","Saya makan nasi setiap hari.","Food & Health"],
     ["fruit","buah","frut","Fruit is healthy.","Buah itu menyehatkan.","Food & Health"],
     ["healthy","sehat","hel-thi","Healthy food is important.","Makanan sehat itu penting.","Food & Health"],
+    ["meat","daging","mit","I eat meat for dinner.","Saya makan daging untuk makan malam.","Food & Health"],
+    ["bread","roti","bred","She buys bread every morning.","Dia membeli roti setiap pagi.","Food & Health"],
+    ["milk","susu","milk","I drink milk every morning.","Saya minum susu setiap pagi.","Food & Health"],
+    ["sick","sakit","sik","I am sick today.","Saya sakit hari ini.","Food & Health"],
+    ["medicine","obat","me-di-sin","Take your medicine.","Minum obatmu.","Food & Health"],
 
+    // Education (10)
     ["book","buku","buk","I read a book.","Saya membaca buku.","Education"],
     ["learn","belajar","lern","I learn English.","Saya belajar bahasa Inggris.","Education"],
     ["study","belajar atau mempelajari","sta-di","I study every day.","Saya belajar setiap hari.","Education"],
     ["teacher","guru","ti-cher","The teacher is kind.","Guru itu baik.","Education"],
     ["student","murid atau siswa","stu-dent","The student reads a book.","Murid itu membaca buku.","Education"],
+    ["school","sekolah","skul","My school is big.","Sekolah saya besar.","Education"],
+    ["class","kelas","klas","The class starts at 8.","Kelas dimulai jam 8.","Education"],
+    ["lesson","pelajaran","le-sen","The lesson is interesting.","Pelajaran itu menarik.","Education"],
+    ["homework","pekerjaan rumah","hom-werk","I do my homework.","Saya mengerjakan PR.","Education"],
+    ["test","ujian","test","We have a test today.","Kami ada ujian hari ini.","Education"],
 
+    // Economics (10)
     ["economy","perekonomian","i-ko-no-mi","The economy is growing.","Perekonomian sedang berkembang.","Economics"],
     ["money","uang","ma-ni","Money is used to buy goods.","Uang digunakan untuk membeli barang.","Economics"],
     ["goods","barang","gudz","People buy goods every day.","Orang membeli barang setiap hari.","Economics"],
@@ -42,28 +73,30 @@ const vocabulary = [
     ["value","nilai","val-yu","This product has great value.","Produk ini memiliki nilai yang tinggi.","Economics"],
     ["income","pendapatan","in-kam","Her income is increasing.","Pendapatannya sedang meningkat.","Economics"],
     ["wealth","kekayaan","welth","Wealth can grow over time.","Kekayaan dapat bertambah seiring waktu.","Economics"],
-    ["business","bisnis atau usaha","biz-nes","He owns a small business.","Dia memiliki usaha kecil.","Economics"],
-    ["profit","keuntungan","pro-fit","The company made a profit.","Perusahaan memperoleh keuntungan.","Economics"],
-    ["loss","kerugian","los","The business had a loss.","Bisnis tersebut mengalami kerugian.","Economics"],
-    ["demand","permintaan","di-mand","Demand for rice is high.","Permintaan beras tinggi.","Economics"],
-    ["supply","penawaran atau pasokan","se-plai","The supply of food is limited.","Pasokan makanan terbatas.","Economics"],
-    ["consumer","konsumen","ken-su-mer","A consumer buys products.","Konsumen membeli produk.","Economics"],
-    ["producer","produsen","pro-du-ser","A producer makes goods.","Produsen membuat barang.","Economics"],
-    ["resources","sumber daya","ri-sor-siz","Resources are limited.","Sumber daya terbatas.","Economics"],
-    ["choice","pilihan","chois","People must make a choice.","Orang harus membuat pilihan.","Economics"],
-    ["scarcity","kelangkaan","sker-si-ti","Scarcity affects the economy.","Kelangkaan memengaruhi perekonomian.","Economics"],
 
+    // Business (10)
     ["company","perusahaan","kam-pe-ni","The company is growing.","Perusahaan itu berkembang.","Business"],
     ["customer","pelanggan","kas-te-mer","The customer buys a product.","Pelanggan membeli produk.","Business"],
     ["product","produk","pro-dakt","This product is useful.","Produk ini berguna.","Business"],
     ["sales","penjualan","seils","Sales are increasing.","Penjualan sedang meningkat.","Business"],
     ["manager","manajer","me-ne-jer","The manager leads the team.","Manajer memimpin tim.","Business"],
+    ["employee","karyawan","em-plo-yi","The employee works hard.","Karyawan itu bekerja keras.","Business"],
+    ["office","kantor","o-fis","I work in an office.","Saya bekerja di kantor.","Business"],
+    ["meeting","rapat","mi-ting","The meeting starts at 9.","Rapat dimulai jam 9.","Business"],
+    ["team","tim","tim","Our team is strong.","Tim kami kuat.","Business"],
+    ["client","klien","klai-en","The client is happy.","Klien itu senang.","Business"],
 
+    // Finance & Investing (10)
     ["invest","berinvestasi","in-vest","I invest for the future.","Saya berinvestasi untuk masa depan.","Finance & Investing"],
     ["stock","saham","stok","He buys company stock.","Dia membeli saham perusahaan.","Finance & Investing"],
     ["dividend","dividen","di-vi-den","The company pays a dividend.","Perusahaan membayar dividen.","Finance & Investing"],
     ["risk","risiko","risk","Every investment has risk.","Setiap investasi memiliki risiko.","Finance & Investing"],
-    ["return","imbal hasil","ri-tern","The investment has a good return.","Investasi itu memiliki imbal hasil yang baik.","Finance & Investing"]
+    ["return","imbal hasil","ri-tern","The investment has a good return.","Investasi itu memiliki imbal hasil yang baik.","Finance & Investing"],
+    ["bank","bank","benk","I save money in the bank.","Saya menabung di bank.","Finance & Investing"],
+    ["save","menabung","seiv","I save money every month.","Saya menabung setiap bulan.","Finance & Investing"],
+    ["loan","pinjaman","loun","He takes a loan from the bank.","Dia mengambil pinjaman dari bank.","Finance & Investing"],
+    ["interest","bunga","in-trest","The bank gives interest.","Bank memberikan bunga.","Finance & Investing"],
+    ["debt","utang","det","He has a lot of debt.","Dia punya banyak utang.","Finance & Investing"]
 ];
 
 const categories = {
@@ -93,6 +126,11 @@ let quizAnswered = false;
 let quizDirection = "mixed";
 let quizPool = [];
 
+let typingQuestions = [];
+let typingIndex = 0;
+let typingScore = 0;
+let typingAnswered = false;
+
 let flashcardPool = [];
 let flashcardIndex = 0;
 let flashcardRevealed = false;
@@ -107,7 +145,7 @@ let dailyStats = { date: "", count: 0 };
 let streakData = { streak: 0, lastDate: "" };
 
 // ==============================
-// INIT (dengan pembersihan data lama)
+// INIT
 // ==============================
 try {
     const stored = localStorage.getItem("englishMasterLearnedWords");
@@ -115,7 +153,6 @@ try {
     if (!Array.isArray(learnedWords)) learnedWords = [];
 } catch (e) { learnedWords = []; }
 
-// Baca SRS lama, tapi bersihkan entri yang formatnya rusak
 try {
     const storedSrs = localStorage.getItem("englishMasterSRS");
     const raw = storedSrs ? JSON.parse(storedSrs) : {};
@@ -128,7 +165,6 @@ try {
                 typeof item.due === "number" &&
                 typeof item.correct === "number" &&
                 typeof item.wrong === "number") {
-                // ✅ Bersihkan due lama yang tidak masuk akal (lebih dari 365 hari ke depan)
                 const maxFuture = Date.now() + 365 * 86400000;
                 if (item.due > maxFuture) item.due = Date.now();
                 srsData[word] = item;
@@ -249,6 +285,12 @@ function speakWord(word) {
     window.speechSynthesis.speak(speech);
 }
 
+function normalizeText(text) {
+    return String(text).toLowerCase().trim()
+        .replace(/[.,!?;:]/g, "")
+        .replace(/\s+/g, " ");
+}
+
 // ==============================
 // NAVIGASI
 // ==============================
@@ -261,11 +303,11 @@ function openPage(pageName) {
     if (pageName === "vocabulary") showCategories();
     else if (pageName === "progress") showProgress();
     else if (pageName === "quiz") showQuizMenu();
+    else if (pageName === "typing") showTypingMenu();
     else if (pageName === "flashcard") showFlashcardMenu();
     else if (pageName === "listening") showListeningMenu();
     else if (pageName === "review") showReviewPage();
     else if (pageName === "grammar") setPage("📝 Grammar", "Belajar tata bahasa.", "<p>Fitur ini sedang dalam pengembangan.</p>");
-    else if (pageName === "reading") setPage("📖 Reading", "Latihan membaca.", "<p>Fitur ini sedang dalam pengembangan.</p>");
     else { goHome(); return; }
 
     window.scrollTo(0, 0);
@@ -507,7 +549,7 @@ function showProgress() {
 }
 
 // ==============================
-// SRS (FINAL — LOGIKA SIMPEL & PASTI JALAN)
+// SRS
 // ==============================
 function updateSRS(word, isCorrect) {
     if (!srsData[word]) srsData[word] = { box: 1, due: 0, correct: 0, wrong: 0 };
@@ -522,7 +564,7 @@ function updateSRS(word, isCorrect) {
     } else {
         entry.wrong++;
         entry.box = 1;
-        entry.due = Date.now(); // langsung due sekarang
+        entry.due = Date.now();
     }
     saveSRS();
 
@@ -533,15 +575,11 @@ function updateSRS(word, isCorrect) {
     }
 }
 
-// Fungsi bantu: apakah kata masuk antrian review?
 function isWordDueForReview(word) {
     const srs = srsData[word];
     if (!srs) return false;
-    // ✅ KUNCI PERBAIKAN: kalau pernah salah, SELALU masuk review
     if (srs.wrong > 0 && srs.wrong >= srs.correct) return true;
-    // Kalau due sudah lewat, masuk review
     if (srs.due <= Date.now()) return true;
-    // Selain itu belum due
     return false;
 }
 
@@ -678,6 +716,167 @@ function showQuizResult() {
         <div style="display:grid;gap:10px;margin-top:20px;">
             <button onclick="startQuiz()" style="width:100%;padding:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🔁 Ulangi Kuis</button>
             <button onclick="showQuizMenu()" style="width:100%;padding:14px;">⚙️ Ubah Pengaturan</button>
+            <button onclick="goHome()" style="width:100%;padding:14px;">🏠 Kembali ke Menu</button>
+        </div>
+    `);
+}
+
+// ==============================
+// TYPING QUIZ (BARU)
+// ==============================
+function showTypingMenu() {
+    let categoryOptions = `<option value="all">Semua kategori</option>`;
+    Object.keys(categories).forEach(c => {
+        categoryOptions += `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`;
+    });
+
+    setPage("✍️ Typing Quiz", "Ketik jawaban yang benar.", `
+        <div style="background:#f1f5ff;padding:18px;border-radius:14px;">
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Kategori</label>
+            <select id="typing-category" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin-bottom:14px;">${categoryOptions}</select>
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Arah</label>
+            <select id="typing-direction" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin-bottom:14px;">
+                <option value="mixed">Campuran</option>
+                <option value="en-id">Inggris → Indonesia</option>
+                <option value="id-en">Indonesia → Inggris</option>
+            </select>
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah soal</label>
+            <select id="typing-count" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;">
+                <option value="5">5 soal</option><option value="10">10 soal</option>
+            </select>
+            <button onclick="startTyping()" style="width:100%;padding:14px;margin-top:16px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Typing</button>
+        </div>
+        <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>
+    `);
+}
+
+function startTyping() {
+    const categoryEl = document.getElementById("typing-category");
+    const directionEl = document.getElementById("typing-direction");
+    const countEl = document.getElementById("typing-count");
+    const category = categoryEl ? categoryEl.value : "all";
+    const direction = directionEl ? directionEl.value : "mixed";
+    const count = parseInt(countEl ? countEl.value : "5", 10) || 5;
+
+    const pool = vocabulary
+        .filter(item => category === "all" || item[5] === category)
+        .map(item => ({ word: item[0], meaning: item[1], category: item[5] }));
+
+    if (pool.length < 1) { showToast("Tidak ada kata."); return; }
+
+    const total = Math.min(count, pool.length);
+    typingQuestions = [];
+    const shuffled = shuffle(pool);
+
+    for (let i = 0; i < total; i++) {
+        const item = shuffled[i];
+        const isEnToId = direction === "en-id" ? true : direction === "id-en" ? false : Math.random() < 0.5;
+        typingQuestions.push({
+            question: isEnToId ? item.word : item.meaning,
+            correctAnswer: isEnToId ? item.meaning : item.word,
+            isEnToId,
+            correctWord: item.word
+        });
+    }
+
+    typingIndex = 0; typingScore = 0; typingAnswered = false;
+    renderTyping();
+}
+
+function renderTyping() {
+    if (typingIndex >= typingQuestions.length) { showTypingResult(); return; }
+
+    const q = typingQuestions[typingIndex];
+    const progress = `${typingIndex + 1} / ${typingQuestions.length}`;
+
+    setPage("✍️ Typing Quiz", "Ketik jawaban yang benar.", `
+        <button onclick="showTypingMenu()" style="margin-bottom:15px;">← Kembali ke pengaturan</button>
+        <div style="background:#f8f9fc;padding:12px;border-radius:10px;margin-bottom:15px;">
+            <p style="font-size:12px;color:#718096;">Soal ${progress}</p>
+            <p style="font-size:12px;color:#718096;">Skor: ${typingScore}</p>
+        </div>
+        <div style="background:#f1f5ff;padding:22px;border-radius:16px;margin-bottom:15px;">
+            <p style="color:#718096;font-size:12px;">${q.isEnToId ? "Ketik arti kata berikut:" : "Ketik bahasa Inggris dari kata berikut:"}</p>
+            <h2 style="margin-top:10px;font-size:26px;color:#2878e5;">${escapeHtml(q.question)}</h2>
+        </div>
+        <input id="typing-input" class="typing-input"
+            type="text" placeholder="Ketik jawaban di sini..."
+            autocomplete="off" autocapitalize="off" spellcheck="false"
+            ${typingAnswered ? "disabled" : ""}
+            onkeydown="if(event.key==='Enter'){submitTyping();}">
+        ${typingAnswered ? `
+            <div style="margin-top:15px;padding:16px;border-radius:12px;background:${typingScore > 0 ? '#f0fdf4' : '#fef2f2'};">
+                <p style="font-size:13px;color:#718096;">Jawaban benar:</p>
+                <p style="font-size:18px;font-weight:700;color:#202b45;margin-top:4px;">${escapeHtml(q.correctAnswer)}</p>
+            </div>
+            <button onclick="nextTyping()" style="width:100%;padding:14px;margin-top:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">
+                ${typingIndex + 1 < typingQuestions.length ? "Soal Berikutnya →" : "Lihat Hasil →"}
+            </button>
+        ` : `
+            <button onclick="submitTyping()" style="width:100%;padding:14px;margin-top:15px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">
+                ✓ Cek Jawaban
+            </button>
+        `}
+    `);
+
+    if (!typingAnswered) {
+        setTimeout(() => {
+            const inp = document.getElementById("typing-input");
+            if (inp) inp.focus();
+        }, 100);
+    }
+}
+
+function submitTyping() {
+    if (typingAnswered) return;
+    const input = document.getElementById("typing-input");
+    if (!input) return;
+
+    const userAnswer = input.value;
+    if (!userAnswer.trim()) { showToast("Ketik jawaban dulu!"); return; }
+
+    const q = typingQuestions[typingIndex];
+    typingAnswered = true;
+
+    const isCorrect = normalizeText(userAnswer) === normalizeText(q.correctAnswer);
+    if (isCorrect) typingScore++;
+
+    input.classList.add(isCorrect ? "correct" : "wrong");
+    input.disabled = true;
+
+    updateSRS(q.correctWord, isCorrect);
+    incrementDailyCount();
+
+    // Render ulang untuk tampilkan jawaban benar + tombol next
+    renderTyping();
+}
+
+function nextTyping() {
+    typingAnswered = false;
+    typingIndex++;
+    renderTyping();
+}
+
+function showTypingResult() {
+    const total = typingQuestions.length;
+    const percent = total ? Math.round(typingScore / total * 100) : 0;
+    let message;
+    if (percent === 100) message = "🏆 Sempurna! Ejaanmu tepat semua!";
+    else if (percent >= 80) message = "🎉 Bagus sekali!";
+    else if (percent >= 60) message = "👍 Lumayan, terus berlatih!";
+    else if (percent >= 40) message = "💪 Jangan menyerah, coba lagi!";
+    else message = "📚 Yuk pelajari lagi kosakatanya!";
+
+    setPage("🏁 Hasil Typing", "Berikut hasil kuis ketik kamu.", `
+        <div style="background:#f1f5ff;padding:25px;border-radius:16px;text-align:center;">
+            <p style="font-size:14px;color:#718096;">Skor Kamu</p>
+            <h1 style="font-size:52px;color:#2878e5;margin:10px 0;">${typingScore}/${total}</h1>
+            <p style="font-size:18px;font-weight:600;">${percent}%</p>
+            <p style="margin-top:14px;font-size:15px;">${message}</p>
+        </div>
+        <div style="display:grid;gap:10px;margin-top:20px;">
+            <button onclick="startTyping()" style="width:100%;padding:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🔁 Ulangi</button>
+            <button onclick="showTypingMenu()" style="width:100%;padding:14px;">⚙️ Ubah Pengaturan</button>
             <button onclick="goHome()" style="width:100%;padding:14px;">🏠 Kembali ke Menu</button>
         </div>
     `);
@@ -900,10 +1099,9 @@ function showListeningResult() {
 }
 
 // ==============================
-// REVIEW (FINAL — PAKAI isWordDueForReview)
+// REVIEW
 // ==============================
 function showReviewPage() {
-    // ✅ Ambil semua kata yang masuk antrian review (pakai fungsi bantu)
     const dueWords = vocabulary
         .filter(item => isWordDueForReview(item[0]))
         .map(item => ({ word: item[0], meaning: item[1], srs: srsData[item[0]] }));
