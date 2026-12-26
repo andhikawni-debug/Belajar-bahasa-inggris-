@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -97,6 +96,7 @@ main {
     height: 100%;
     background: var(--blue);
     border-radius: 20px;
+    transition: width 0.3s ease;
 }
 
 .menu {
@@ -116,6 +116,10 @@ main {
     cursor: pointer;
     color: var(--dark);
     transition: transform 0.2s;
+}
+
+.menu-item:hover {
+    transform: translateY(-2px);
 }
 
 .menu-item:active {
@@ -145,20 +149,59 @@ main {
     margin-top: 20px;
 }
 
+/* Reset tombol di learning-page — JANGAN paksa biru semua,
+   karena script.js set warna sendiri via inline style */
 #learning-page button {
-    background: var(--blue);
-    color: white;
-    border: none;
-    padding: 10px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    border: 0;
     border-radius: 10px;
-    margin-bottom: 20px;
+    color: var(--dark);
+    background: #f1f5ff;
+    transition: opacity 0.15s;
 }
+
+#learning-page button:hover:not(:disabled) {
+    opacity: 0.85;
+}
+
+#learning-page button:disabled {
+    cursor: default;
+}
+
+/* Tombol utama (background biru/hijau dari inline style) tetap menang
+   karena inline style > CSS rule */
 
 footer {
     text-align: center;
     color: var(--muted);
     font-size: 12px;
     padding: 20px;
+}
+
+/* Toast notification */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--dark);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 1000;
+    max-width: 90%;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.toast.show {
+    opacity: 1;
 }
 
 @media (max-width: 350px) {
