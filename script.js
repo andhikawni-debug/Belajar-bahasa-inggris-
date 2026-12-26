@@ -1,10 +1,10 @@
 // ==============================
-// CEK DATA DARI vocabulary.js
+// CEK DATA
 // ==============================
 if (typeof vocabulary === "undefined" || typeof categories === "undefined") {
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", () => {
         const el = document.getElementById("app-status");
-        if (el) el.textContent = "⚠️ Gagal memuat vocabulary.js. Pastikan file ada dan dimuat sebelum script.js.";
+        if (el) el.textContent = "⚠️ Gagal memuat vocabulary.js.";
     });
     throw new Error("vocabulary.js tidak termuat.");
 }
@@ -39,6 +39,11 @@ let listeningIndex = 0;
 let listeningScore = 0;
 let listeningAnswered = false;
 
+let matchingPairs = [];
+let matchingSelected = null;
+let matchingMatchedCount = 0;
+let matchingAttempts = 0;
+
 let srsData = {};
 let dailyStats = { date: "", count: 0 };
 let streakData = { streak: 0, lastDate: "" };
@@ -57,6 +62,7 @@ try {
     const raw = storedSrs ? JSON.parse(storedSrs) : {};
     srsData = {};
     if (raw && typeof raw === "object") {
+        const maxFuture = Date.now() + 90 * 86400000;
         Object.keys(raw).forEach(word => {
             const item = raw[word];
             if (item && typeof item === "object" &&
@@ -64,8 +70,8 @@ try {
                 typeof item.due === "number" &&
                 typeof item.correct === "number" &&
                 typeof item.wrong === "number") {
-                const maxFuture = Date.now() + 365 * 86400000;
                 if (item.due > maxFuture) item.due = Date.now();
+                if (item.due < 0) item.due = 0;
                 srsData[word] = item;
             }
         });
@@ -75,12 +81,18 @@ try {
 try {
     const storedDaily = localStorage.getItem("englishMasterDaily");
     dailyStats = storedDaily ? JSON.parse(storedDaily) : { date: "", count: 0 };
+    if (dailyStats.date !== getTodayString()) dailyStats = { date: getTodayString(), count: 0 };
 } catch (e) { dailyStats = { date: "", count: 0 }; }
 
 try {
     const storedStreak = localStorage.getItem("englishMasterStreak");
     streakData = storedStreak ? JSON.parse(storedStreak) : { streak: 0, lastDate: "" };
 } catch (e) { streakData = { streak: 0, lastDate: "" }; }
+
+try {
+    const storedTheme = localStorage.getItem("englishMasterTheme");
+    if (storedTheme === "dark") document.body.classList.add("dark");
+} catch (e) {}
 
 // ==============================
 // UTILITAS
@@ -111,17 +123,9 @@ function saveLearnedWords() {
     }
 }
 
-function saveSRS() {
-    try { localStorage.setItem("englishMasterSRS", JSON.stringify(srsData)); } catch (e) {}
-}
-
-function saveDaily() {
-    try { localStorage.setItem("englishMasterDaily", JSON.stringify(dailyStats)); } catch (e) {}
-}
-
-function saveStreak() {
-    try { localStorage.setItem("englishMasterStreak", JSON.stringify(streakData)); } catch (e) {}
-}
+function saveSRS() { try { localStorage.setItem("englishMasterSRS", JSON.stringify(srsData)); } catch (e) {} }
+function saveDaily() { try { localStorage.setItem("englishMasterDaily", JSON.stringify(dailyStats)); } catch (e) {} }
+function saveStreak() { try { localStorage.setItem("englishMasterStreak", JSON.stringify(streakData)); } catch (e) {} }
 
 function showToast(message) {
     const toast = document.getElementById("toast");
@@ -190,6 +194,14 @@ function normalizeText(text) {
         .replace(/\s+/g, " ");
 }
 
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+    const isDark = document.body.classList.contains("dark");
+    const btn = document.getElementById("theme-toggle");
+    if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+    try { localStorage.setItem("englishMasterTheme", isDark ? "dark" : "light"); } catch (e) {}
+}
+
 // ==============================
 // NAVIGASI
 // ==============================
@@ -205,6 +217,7 @@ function openPage(pageName) {
     else if (pageName === "typing") showTypingMenu();
     else if (pageName === "flashcard") showFlashcardMenu();
     else if (pageName === "listening") showListeningMenu();
+    else if (pageName === "matching") showMatchingMenu();
     else if (pageName === "review") showReviewPage();
     else if (pageName === "grammar") showGrammarPage();
     else { goHome(); return; }
@@ -236,12 +249,12 @@ function showCategories() {
 
         html += `
             <button onclick="selectCategory('${escapeAttr(category)}')"
-                style="padding:17px;text-align:left;background:#f1f5ff;border:0;border-radius:14px;color:#202b45;">
+                style="padding:17px;text-align:left;background:var(--card-soft);border:0;border-radius:14px;color:var(--dark);">
                 <strong>${escapeHtml(category)}</strong>
                 <p style="margin-top:6px;font-size:12px;">${escapeHtml(categories[category])}</p>
                 <p style="margin-top:8px;font-size:12px;">${learned}/${words.length} kata dipelajari (${percent}%)</p>
-                <div style="height:7px;background:#dce5f5;border-radius:10px;margin-top:8px;">
-                    <div style="height:7px;width:${percent}%;background:#3978f6;border-radius:10px;"></div>
+                <div style="height:7px;background:var(--border);border-radius:10px;margin-top:8px;">
+                    <div style="height:7px;width:${percent}%;background:var(--blue);border-radius:10px;"></div>
                 </div>
             </button>`;
     });
@@ -271,29 +284,29 @@ function showVocabulary() {
         <div style="margin:15px 0;">
             <input id="word-search" type="search" placeholder="Cari kata Inggris atau artinya..."
                 oninput="renderWordList()" value="${escapeHtml(searchQuery)}"
-                style="width:100%;padding:13px;border:1px solid #ccd5e5;border-radius:10px;font-size:15px;">
+                style="width:100%;padding:13px;border:1px solid var(--border);border-radius:10px;font-size:15px;background:var(--card-bg);color:var(--dark);">
         </div>
         <select id="word-filter" onchange="renderWordList()"
-            style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin-bottom:15px;">
+            style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:15px;background:var(--card-bg);color:var(--dark);">
             <option value="all" ${searchFilter === "all" ? "selected" : ""}>Semua kosakata</option>
             <option value="learned" ${searchFilter === "learned" ? "selected" : ""}>Sudah dipelajari</option>
             <option value="unlearned" ${searchFilter === "unlearned" ? "selected" : ""}>Belum dipelajari</option>
         </select>
-        <p style="color:#718096;margin-bottom:10px;">${escapeHtml(currentCategory)} | Kata ${currentWord + 1} dari ${words.length}</p>
-        <div style="background:#f1f5ff;padding:22px;border-radius:16px;">
-            <p style="color:#718096;">KOSAKATA INGGRIS</p>
-            <h1 style="font-size:34px;color:#2878e5;margin:12px 0;">${escapeHtml(item.word)}</h1>
+        <p style="color:var(--muted);margin-bottom:10px;">${escapeHtml(currentCategory)} | Kata ${currentWord + 1} dari ${words.length}</p>
+        <div style="background:var(--card-soft);padding:22px;border-radius:16px;">
+            <p style="color:var(--muted);">KOSAKATA INGGRIS</p>
+            <h1 style="font-size:34px;color:var(--blue);margin:12px 0;">${escapeHtml(item.word)}</h1>
             <h2>${escapeHtml(item.meaning)}</h2>
             <p style="margin-top:12px;">Cara baca: ${escapeHtml(item.pronunciation)}</p>
             <button onclick="playWord()" style="margin-top:15px;">🔊 Dengarkan</button>
         </div>
-        <div style="margin-top:20px;padding:15px;background:#f8f9fc;border-radius:14px;">
+        <div style="margin-top:20px;padding:15px;background:var(--card-soft);border-radius:14px;">
             <h3>Contoh kalimat</h3>
             <p style="margin-top:10px;">${escapeHtml(item.example)}</p>
-            <p style="margin-top:8px;color:#718096;">${escapeHtml(item.translation)}</p>
+            <p style="margin-top:8px;color:var(--muted);">${escapeHtml(item.translation)}</p>
         </div>
         <button onclick="toggleLearned()"
-            style="width:100%;padding:14px;margin-top:18px;background:${learned ? '#16a36a' : '#2878e5'};color:white;border:0;border-radius:12px;">
+            style="width:100%;padding:14px;margin-top:18px;background:${learned ? 'var(--green)' : 'var(--blue)'};color:white;border:0;border-radius:12px;">
             ${learned ? "✓ Sudah dipelajari" : "Tandai sudah dipelajari"}
         </button>
         <div style="display:flex;gap:10px;margin-top:15px;">
@@ -302,7 +315,7 @@ function showVocabulary() {
         </div>
         <div style="margin-top:25px;">
             <h3>Daftar kosakata kategori ini</h3>
-            <p style="font-size:12px;color:#718096;margin:6px 0 12px;">Tekan kata untuk membukanya.</p>
+            <p style="font-size:12px;color:var(--muted);margin:6px 0 12px;">Tekan kata untuk membukanya.</p>
             <div id="word-list"></div>
         </div>
     `;
@@ -331,14 +344,14 @@ function renderWordList() {
         return matchesSearch && matchesFilter;
     });
 
-    let html = `<p style="font-size:12px;color:#718096;margin-bottom:10px;">${results.length} kosakata ditemukan</p>`;
+    let html = `<p style="font-size:12px;color:var(--muted);margin-bottom:10px;">${results.length} kosakata ditemukan</p>`;
 
     if (!results.length) {
-        html += `<p style="padding:15px;background:#f1f5ff;border-radius:10px;">Kosakata tidak ditemukan.</p>`;
+        html += `<p style="padding:15px;background:var(--card-soft);border-radius:10px;">Kosakata tidak ditemukan.</p>`;
     } else {
         html += results.map(item => `
             <button onclick="openWordByName('${escapeAttr(item.word)}')"
-                style="width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:13px;margin-bottom:8px;border:0;border-radius:10px;background:#f1f5ff;color:#202b45;">
+                style="width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:13px;margin-bottom:8px;border:0;border-radius:10px;background:var(--card-soft);color:var(--dark);">
                 <span><strong>${escapeHtml(item.word)}</strong><br><small>${escapeHtml(item.meaning)}</small></span>
                 <span>${learnedWords.includes(item.word) ? "✓" : "○"}</span>
             </button>`).join("");
@@ -414,11 +427,11 @@ function showProgress() {
     const accuracy = (totalCorrect + totalWrong) > 0 ? Math.round(totalCorrect / (totalCorrect + totalWrong) * 100) : 0;
 
     setPage("📊 Progress Belajar", "Lihat perkembangan belajar kosakatamu.", `
-        <div style="background:#f1f5ff;padding:20px;border-radius:15px;">
+        <div style="background:var(--card-soft);padding:20px;border-radius:15px;">
             <h2>${percent}%</h2>
             <p>Progress keseluruhan</p>
-            <div style="height:10px;background:#dce5f5;border-radius:10px;margin-top:12px;">
-                <div style="height:10px;width:${percent}%;background:#3978f6;border-radius:10px;"></div>
+            <div style="height:10px;background:var(--border);border-radius:10px;margin-top:12px;">
+                <div style="height:10px;width:${percent}%;background:var(--blue);border-radius:10px;"></div>
             </div>
         </div>
         <div class="stat-grid">
@@ -434,11 +447,11 @@ function showProgress() {
                 const count = words.filter(item => learnedWords.includes(item[0])).length;
                 const pct = words.length ? Math.round(count / words.length * 100) : 0;
                 return `
-                    <div style="background:#f8f9fc;padding:14px;border-radius:12px;">
+                    <div style="background:var(--card-soft);padding:14px;border-radius:12px;">
                         <strong>${escapeHtml(category)}</strong>
                         <p style="font-size:12px;margin:5px 0;">${count}/${words.length} kata (${pct}%)</p>
-                        <div style="height:7px;background:#dce5f5;border-radius:10px;">
-                            <div style="height:7px;width:${pct}%;background:#3978f6;border-radius:10px;"></div>
+                        <div style="height:7px;background:var(--border);border-radius:10px;">
+                            <div style="height:7px;width:${pct}%;background:var(--blue);border-radius:10px;"></div>
                         </div>
                     </div>`;
             }).join("")}
@@ -477,7 +490,6 @@ function updateSRS(word, isCorrect) {
 function isWordDueForReview(word) {
     const srs = srsData[word];
     if (!srs) return false;
-    if (srs.wrong > 0 && srs.wrong >= srs.correct) return true;
     if (srs.due <= Date.now()) return true;
     return false;
 }
@@ -492,20 +504,20 @@ function showQuizMenu() {
     });
 
     setPage("🧩 Word Quiz", "Pilih pengaturan kuis sebelum mulai.", `
-        <div style="background:#f1f5ff;padding:18px;border-radius:14px;">
+        <div style="background:var(--card-soft);padding:18px;border-radius:14px;">
             <label style="display:block;margin-bottom:6px;font-weight:600;">Kategori</label>
-            <select id="quiz-category" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin-bottom:14px;">${categoryOptions}</select>
+            <select id="quiz-category" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">${categoryOptions}</select>
             <label style="display:block;margin-bottom:6px;font-weight:600;">Arah</label>
-            <select id="quiz-direction" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin-bottom:14px;">
+            <select id="quiz-direction" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">
                 <option value="mixed">Campuran</option>
                 <option value="en-id">Inggris → Indonesia</option>
                 <option value="id-en">Indonesia → Inggris</option>
             </select>
             <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah soal</label>
-            <select id="quiz-count" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;">
+            <select id="quiz-count" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--dark);">
                 <option value="5">5 soal</option><option value="10">10 soal</option><option value="20">20 soal</option>
             </select>
-            <button onclick="startQuiz()" style="width:100%;padding:14px;margin-top:16px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Kuis</button>
+            <button onclick="startQuiz()" style="width:100%;padding:14px;margin-top:16px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Kuis</button>
         </div>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>
     `);
@@ -553,11 +565,11 @@ function renderQuiz() {
     const optionsHtml = q.options.map((opt, idx) => {
         const isCorrect = quizAnswered && opt === q.correctAnswer;
         const isWrong = quizAnswered && opt !== q.correctAnswer;
-        let bg = "#f1f5ff";
+        let bg = "var(--card-soft)";
         if (isCorrect) bg = "#c8f0d8";
         if (isWrong) bg = "#fde0e0";
         return `<button onclick="answerQuiz(${idx})" ${quizAnswered ? "disabled" : ""}
-            style="width:100%;padding:14px;margin-bottom:10px;background:${bg};border:0;border-radius:10px;text-align:left;color:#202b45;font-size:14px;${quizAnswered ? 'cursor:default;' : ''}">
+            style="width:100%;padding:14px;margin-bottom:10px;background:${bg};border:0;border-radius:10px;text-align:left;color:var(--dark);font-size:14px;${quizAnswered ? 'cursor:default;' : ''}">
             ${escapeHtml(opt)}</button>`;
     }).join("");
 
@@ -566,18 +578,18 @@ function renderQuiz() {
 
     setPage("🧩 Word Quiz", "Jawab soal dengan benar.", `
         <button onclick="showQuizMenu()" style="margin-bottom:15px;">← Kembali ke pengaturan</button>
-        <div style="background:#f8f9fc;padding:12px;border-radius:10px;margin-bottom:15px;">
-            <p style="font-size:12px;color:#718096;">Soal ${progress} • ${directionLabel}</p>
-            <p style="font-size:12px;color:#718096;">Skor: ${quizScore}</p>
+        <div style="background:var(--card-soft);padding:12px;border-radius:10px;margin-bottom:15px;">
+            <p style="font-size:12px;color:var(--muted);">Soal ${progress} • ${directionLabel}</p>
+            <p style="font-size:12px;color:var(--muted);">Skor: ${quizScore}</p>
         </div>
-        <div style="background:#f1f5ff;padding:22px;border-radius:16px;margin-bottom:15px;">
-            <p style="color:#718096;font-size:12px;">${q.isEnToId ? "Apa arti kata berikut?" : "Apa bahasa Inggris dari kata berikut?"}</p>
-            <h2 style="margin-top:10px;font-size:24px;color:#2878e5;">${escapeHtml(q.question)}</h2>
+        <div style="background:var(--card-soft);padding:22px;border-radius:16px;margin-bottom:15px;">
+            <p style="color:var(--muted);font-size:12px;">${q.isEnToId ? "Apa arti kata berikut?" : "Apa bahasa Inggris dari kata berikut?"}</p>
+            <h2 style="margin-top:10px;font-size:24px;color:var(--blue);">${escapeHtml(q.question)}</h2>
             <button onclick="speakWord(decodeURIComponent('${speakEncoded}'))"
                 style="margin-top:10px;padding:8px 14px;font-size:13px;">🔊 Dengarkan</button>
         </div>
         <div>${optionsHtml}</div>
-        ${quizAnswered ? `<button onclick="nextQuestion()" style="width:100%;padding:14px;margin-top:10px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">
+        ${quizAnswered ? `<button onclick="nextQuestion()" style="width:100%;padding:14px;margin-top:10px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">
             ${quizIndex + 1 < quizQuestions.length ? "Soal Berikutnya →" : "Lihat Hasil →"}</button>` : ""}
     `);
 }
@@ -606,14 +618,14 @@ function showQuizResult() {
     else message = "📚 Yuk pelajari lagi kosakatanya!";
 
     setPage("🏁 Hasil Kuis", "Berikut hasil kuis kamu.", `
-        <div style="background:#f1f5ff;padding:25px;border-radius:16px;text-align:center;">
-            <p style="font-size:14px;color:#718096;">Skor Kamu</p>
-            <h1 style="font-size:52px;color:#2878e5;margin:10px 0;">${quizScore}/${total}</h1>
+        <div style="background:var(--card-soft);padding:25px;border-radius:16px;text-align:center;">
+            <p style="font-size:14px;color:var(--muted);">Skor Kamu</p>
+            <h1 style="font-size:52px;color:var(--blue);margin:10px 0;">${quizScore}/${total}</h1>
             <p style="font-size:18px;font-weight:600;">${percent}%</p>
             <p style="margin-top:14px;font-size:15px;">${message}</p>
         </div>
         <div style="display:grid;gap:10px;margin-top:20px;">
-            <button onclick="startQuiz()" style="width:100%;padding:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🔁 Ulangi Kuis</button>
+            <button onclick="startQuiz()" style="width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🔁 Ulangi Kuis</button>
             <button onclick="showQuizMenu()" style="width:100%;padding:14px;">⚙️ Ubah Pengaturan</button>
             <button onclick="goHome()" style="width:100%;padding:14px;">🏠 Kembali ke Menu</button>
         </div>
@@ -621,7 +633,7 @@ function showQuizResult() {
 }
 
 // ==============================
-// TYPING QUIZ
+// TYPING QUIZ (dengan tombol kembali yang rapi)
 // ==============================
 function showTypingMenu() {
     let categoryOptions = `<option value="all">Semua kategori</option>`;
@@ -630,20 +642,20 @@ function showTypingMenu() {
     });
 
     setPage("✍️ Typing Quiz", "Ketik jawaban yang benar.", `
-        <div style="background:#f1f5ff;padding:18px;border-radius:14px;">
+        <div style="background:var(--card-soft);padding:18px;border-radius:14px;">
             <label style="display:block;margin-bottom:6px;font-weight:600;">Kategori</label>
-            <select id="typing-category" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin-bottom:14px;">${categoryOptions}</select>
+            <select id="typing-category" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">${categoryOptions}</select>
             <label style="display:block;margin-bottom:6px;font-weight:600;">Arah</label>
-            <select id="typing-direction" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin-bottom:14px;">
+            <select id="typing-direction" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">
                 <option value="mixed">Campuran</option>
                 <option value="en-id">Inggris → Indonesia</option>
                 <option value="id-en">Indonesia → Inggris</option>
             </select>
             <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah soal</label>
-            <select id="typing-count" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;">
+            <select id="typing-count" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--dark);">
                 <option value="5">5 soal</option><option value="10">10 soal</option>
             </select>
-            <button onclick="startTyping()" style="width:100%;padding:14px;margin-top:16px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Typing</button>
+            <button onclick="startTyping()" style="width:100%;padding:14px;margin-top:16px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Typing</button>
         </div>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>
     `);
@@ -690,13 +702,13 @@ function renderTyping() {
 
     setPage("✍️ Typing Quiz", "Ketik jawaban yang benar.", `
         <button onclick="showTypingMenu()" style="margin-bottom:15px;">← Kembali ke pengaturan</button>
-        <div style="background:#f8f9fc;padding:12px;border-radius:10px;margin-bottom:15px;">
-            <p style="font-size:12px;color:#718096;">Soal ${progress}</p>
-            <p style="font-size:12px;color:#718096;">Skor: ${typingScore}</p>
+        <div style="background:var(--card-soft);padding:12px;border-radius:10px;margin-bottom:15px;">
+            <p style="font-size:12px;color:var(--muted);">Soal ${progress}</p>
+            <p style="font-size:12px;color:var(--muted);">Skor: ${typingScore}</p>
         </div>
-        <div style="background:#f1f5ff;padding:22px;border-radius:16px;margin-bottom:15px;">
-            <p style="color:#718096;font-size:12px;">${q.isEnToId ? "Ketik arti kata berikut:" : "Ketik bahasa Inggris dari kata berikut:"}</p>
-            <h2 style="margin-top:10px;font-size:26px;color:#2878e5;">${escapeHtml(q.question)}</h2>
+        <div style="background:var(--card-soft);padding:22px;border-radius:16px;margin-bottom:15px;">
+            <p style="color:var(--muted);font-size:12px;">${q.isEnToId ? "Ketik arti kata berikut:" : "Ketik bahasa Inggris dari kata berikut:"}</p>
+            <h2 style="margin-top:10px;font-size:26px;color:var(--blue);">${escapeHtml(q.question)}</h2>
         </div>
         <input id="typing-input" class="typing-input"
             type="text" placeholder="Ketik jawaban di sini..."
@@ -704,15 +716,15 @@ function renderTyping() {
             ${typingAnswered ? "disabled" : ""}
             onkeydown="if(event.key==='Enter'){submitTyping();}">
         ${typingAnswered ? `
-            <div style="margin-top:15px;padding:16px;border-radius:12px;background:#f0fdf4;">
-                <p style="font-size:13px;color:#718096;">Jawaban benar:</p>
-                <p style="font-size:18px;font-weight:700;color:#202b45;margin-top:4px;">${escapeHtml(q.correctAnswer)}</p>
+            <div style="margin-top:15px;padding:16px;border-radius:12px;background:#f0fdf4;color:#14532d;">
+                <p style="font-size:13px;color:#166534;">Jawaban benar:</p>
+                <p style="font-size:18px;font-weight:700;margin-top:4px;">${escapeHtml(q.correctAnswer)}</p>
             </div>
-            <button onclick="nextTyping()" style="width:100%;padding:14px;margin-top:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">
+            <button onclick="nextTyping()" style="width:100%;padding:14px;margin-top:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">
                 ${typingIndex + 1 < typingQuestions.length ? "Soal Berikutnya →" : "Lihat Hasil →"}
             </button>
         ` : `
-            <button onclick="submitTyping()" style="width:100%;padding:14px;margin-top:15px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">
+            <button onclick="submitTyping()" style="width:100%;padding:14px;margin-top:15px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">
                 ✓ Cek Jawaban
             </button>
         `}
@@ -741,7 +753,6 @@ function submitTyping() {
     if (isCorrect) typingScore++;
 
     updateSRS(q.correctWord, isCorrect);
-    incrementDailyCount();
     renderTyping();
 }
 
@@ -758,18 +769,147 @@ function showTypingResult() {
     else message = "📚 Yuk pelajari lagi kosakatanya!";
 
     setPage("🏁 Hasil Typing", "Berikut hasil kuis ketik kamu.", `
-        <div style="background:#f1f5ff;padding:25px;border-radius:16px;text-align:center;">
-            <p style="font-size:14px;color:#718096;">Skor Kamu</p>
-            <h1 style="font-size:52px;color:#2878e5;margin:10px 0;">${typingScore}/${total}</h1>
+        <div style="background:var(--card-soft);padding:25px;border-radius:16px;text-align:center;">
+            <p style="font-size:14px;color:var(--muted);">Skor Kamu</p>
+            <h1 style="font-size:52px;color:var(--blue);margin:10px 0;">${typingScore}/${total}</h1>
             <p style="font-size:18px;font-weight:600;">${percent}%</p>
             <p style="margin-top:14px;font-size:15px;">${message}</p>
         </div>
         <div style="display:grid;gap:10px;margin-top:20px;">
-            <button onclick="startTyping()" style="width:100%;padding:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🔁 Ulangi</button>
+            <button onclick="startTyping()" style="width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🔁 Ulangi</button>
             <button onclick="showTypingMenu()" style="width:100%;padding:14px;">⚙️ Ubah Pengaturan</button>
             <button onclick="goHome()" style="width:100%;padding:14px;">🏠 Kembali ke Menu</button>
         </div>
     `);
+}
+
+// ==============================
+// MATCHING GAME (BARU)
+// ==============================
+function showMatchingMenu() {
+    let categoryOptions = `<option value="all">Semua kategori</option>`;
+    Object.keys(categories).forEach(c => {
+        categoryOptions += `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`;
+    });
+
+    setPage("🎮 Matching Game", "Cocokkan 5 kata Inggris dengan 5 arti Indonesia.", `
+        <div style="background:var(--card-soft);padding:18px;border-radius:14px;">
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Kategori</label>
+            <select id="match-category" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">${categoryOptions}</select>
+            <button onclick="startMatching()" style="width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Matching</button>
+        </div>
+        <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>
+    `);
+}
+
+function startMatching() {
+    const catEl = document.getElementById("match-category");
+    const category = catEl ? catEl.value : "all";
+
+    const pool = vocabulary
+        .filter(item => category === "all" || item[5] === category)
+        .map(item => ({ word: item[0], meaning: item[1] }));
+
+    if (pool.length < 5) {
+        showToast("Butuh minimal 5 kata untuk Matching.");
+        return;
+    }
+
+    const selected = shuffle(pool).slice(0, 5);
+
+    const wordSide = selected.map(s => ({
+        id: "w_" + s.word,
+        text: s.word,
+        pairId: s.word,
+        type: "word"
+    }));
+
+    const meaningSide = selected.map(s => ({
+        id: "m_" + s.word,
+        text: s.meaning,
+        pairId: s.word,
+        type: "meaning"
+    }));
+
+    matchingPairs = shuffle([...wordSide, ...meaningSide]);
+    matchingSelected = null;
+    matchingMatchedCount = 0;
+    matchingAttempts = 0;
+
+    renderMatching();
+}
+
+function renderMatching() {
+    const totalPairs = 5;
+    const matchedPairs = matchingMatchedCount;
+
+    if (matchedPairs >= totalPairs) {
+        const accuracy = matchingAttempts > 0 ? Math.round(totalPairs / matchingAttempts * 100) : 100;
+        setPage("🎮 Matching Selesai", "Hebat! Kamu berhasil mencocokkan semua.", `
+            <div style="background:var(--card-soft);padding:25px;border-radius:16px;text-align:center;">
+                <h1 style="font-size:48px;margin-bottom:10px;">🎉</h1>
+                <p style="font-size:16px;">Semua pasangan cocok!</p>
+                <p style="margin-top:12px;font-size:14px;color:var(--muted);">Percobaan: ${matchingAttempts} • Akurasi: ${accuracy}%</p>
+            </div>
+            <div style="display:grid;gap:10px;margin-top:20px;">
+                <button onclick="startMatching()" style="width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🔁 Main Lagi</button>
+                <button onclick="showMatchingMenu()" style="width:100%;padding:14px;">⚙️ Ubah Pengaturan</button>
+                <button onclick="goHome()" style="width:100%;padding:14px;">🏠 Kembali ke Menu</button>
+            </div>
+        `);
+        return;
+    }
+
+    const buttonsHtml = matchingPairs.map(p => {
+        const isMatched = p.matched ? true : false;
+        const isSelected = matchingSelected && matchingSelected.id === p.id;
+        let cls = "matching-btn";
+        if (isMatched) cls += " matched";
+        if (isSelected) cls += " selected";
+        return `<button class="${cls}" onclick="selectMatching('${escapeAttr(p.id)}')" ${isMatched ? "disabled" : ""}>${escapeHtml(p.text)}</button>`;
+    }).join("");
+
+    setPage("🎮 Matching Game", "Klik kata lalu klik artinya.", `
+        <button onclick="showMatchingMenu()" style="margin-bottom:15px;">← Kembali ke pengaturan</button>
+        <div style="background:var(--card-soft);padding:12px;border-radius:10px;margin-bottom:15px;">
+            <p style="font-size:12px;color:var(--muted);">Cocok: ${matchedPairs} / ${totalPairs}</p>
+            <p style="font-size:12px;color:var(--muted);">Percobaan: ${matchingAttempts}</p>
+        </div>
+        <div class="matching-grid">${buttonsHtml}</div>
+    `);
+}
+
+function selectMatching(id) {
+    if (matchingSelected && matchingSelected.id === id) {
+        matchingSelected = null;
+        renderMatching();
+        return;
+    }
+
+    if (!matchingSelected) {
+        matchingSelected = matchingPairs.find(p => p.id === id);
+        renderMatching();
+        return;
+    }
+
+    const first = matchingSelected;
+    const second = matchingPairs.find(p => p.id === id);
+    if (!second) { matchingSelected = null; renderMatching(); return; }
+
+    matchingAttempts++;
+
+    if (first.pairId === second.pairId && first.type !== second.type) {
+        first.matched = true;
+        second.matched = true;
+        matchingMatchedCount++;
+        matchingSelected = null;
+        updateSRS(first.pairId, true);
+        renderMatching();
+    } else {
+        matchingSelected = null;
+        renderMatching();
+        showToast("❌ Belum cocok, coba lagi!");
+    }
 }
 
 // ==============================
@@ -782,10 +922,10 @@ function showFlashcardMenu() {
     });
 
     setPage("🃏 Flashcard", "Belajar cepat dengan kartu balik.", `
-        <div style="background:#f1f5ff;padding:18px;border-radius:14px;">
+        <div style="background:var(--card-soft);padding:18px;border-radius:14px;">
             <label style="display:block;margin-bottom:6px;font-weight:600;">Kategori</label>
-            <select id="fc-category" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin-bottom:14px;">${categoryOptions}</select>
-            <button onclick="startFlashcard()" style="width:100%;padding:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Flashcard</button>
+            <select id="fc-category" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">${categoryOptions}</select>
+            <button onclick="startFlashcard()" style="width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Flashcard</button>
         </div>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>
     `);
@@ -809,12 +949,12 @@ function startFlashcard() {
 function renderFlashcard() {
     if (flashcardIndex >= flashcardPool.length) {
         setPage("🃏 Flashcard Selesai", "Kamu sudah menyelesaikan semua kartu.", `
-            <div style="background:#f1f5ff;padding:25px;border-radius:16px;text-align:center;">
+            <div style="background:var(--card-soft);padding:25px;border-radius:16px;text-align:center;">
                 <h1 style="font-size:48px;margin-bottom:10px;">🎉</h1>
                 <p style="font-size:16px;">Kamu sudah review ${flashcardPool.length} kartu!</p>
             </div>
             <div style="display:grid;gap:10px;margin-top:20px;">
-                <button onclick="startFlashcard()" style="width:100%;padding:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🔁 Ulangi</button>
+                <button onclick="startFlashcard()" style="width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🔁 Ulangi</button>
                 <button onclick="showFlashcardMenu()" style="width:100%;padding:14px;">⚙️ Ubah Pengaturan</button>
                 <button onclick="goHome()" style="width:100%;padding:14px;">🏠 Kembali ke Menu</button>
             </div>
@@ -827,7 +967,7 @@ function renderFlashcard() {
 
     setPage("🃏 Flashcard", "Tap kartu untuk membalik.", `
         <button onclick="showFlashcardMenu()" style="margin-bottom:15px;">← Kembali ke pengaturan</button>
-        <p style="color:#718096;margin-bottom:10px;font-size:13px;">Kartu ${progress}</p>
+        <p style="color:var(--muted);margin-bottom:10px;font-size:13px;">Kartu ${progress}</p>
         <div class="flashcard ${flashcardRevealed ? 'revealed' : ''}" onclick="revealFlashcard()">
             ${flashcardRevealed ? `
                 <div class="fc-label">ARTI</div>
@@ -846,7 +986,7 @@ function renderFlashcard() {
                 <button class="fc-right" onclick="flashcardAnswer(true)">✓ Tahu</button>
             </div>
         ` : `
-            <button onclick="revealFlashcard()" style="width:100%;padding:14px;margin-top:15px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">👁 Lihat Arti</button>
+            <button onclick="revealFlashcard()" style="width:100%;padding:14px;margin-top:15px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">👁 Lihat Arti</button>
         `}
     `);
 }
@@ -876,14 +1016,14 @@ function showListeningMenu() {
     });
 
     setPage("🎧 Listening", "Dengar audio, pilih arti yang benar.", `
-        <div style="background:#f1f5ff;padding:18px;border-radius:14px;">
+        <div style="background:var(--card-soft);padding:18px;border-radius:14px;">
             <label style="display:block;margin-bottom:6px;font-weight:600;">Kategori</label>
-            <select id="lst-category" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin-bottom:14px;">${categoryOptions}</select>
+            <select id="lst-category" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">${categoryOptions}</select>
             <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah soal</label>
-            <select id="lst-count" style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;">
+            <select id="lst-count" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--dark);">
                 <option value="5">5 soal</option><option value="10">10 soal</option>
             </select>
-            <button onclick="startListening()" style="width:100%;padding:14px;margin-top:16px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Listening</button>
+            <button onclick="startListening()" style="width:100%;padding:14px;margin-top:16px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Listening</button>
         </div>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>
     `);
@@ -928,11 +1068,11 @@ function renderListening() {
     const optionsHtml = q.options.map((opt, idx) => {
         const isCorrect = listeningAnswered && opt === q.correctAnswer;
         const isWrong = listeningAnswered && opt !== q.correctAnswer;
-        let bg = "#f1f5ff";
+        let bg = "var(--card-soft)";
         if (isCorrect) bg = "#c8f0d8";
         if (isWrong) bg = "#fde0e0";
         return `<button onclick="answerListening(${idx})" ${listeningAnswered ? "disabled" : ""}
-            style="width:100%;padding:14px;margin-bottom:10px;background:${bg};border:0;border-radius:10px;text-align:left;color:#202b45;font-size:14px;">
+            style="width:100%;padding:14px;margin-bottom:10px;background:${bg};border:0;border-radius:10px;text-align:left;color:var(--dark);font-size:14px;">
             ${escapeHtml(opt)}</button>`;
     }).join("");
 
@@ -940,18 +1080,18 @@ function renderListening() {
 
     setPage("🎧 Listening", "Dengar, lalu jawab.", `
         <button onclick="showListeningMenu()" style="margin-bottom:15px;">← Kembali ke pengaturan</button>
-        <div style="background:#f8f9fc;padding:12px;border-radius:10px;margin-bottom:15px;">
-            <p style="font-size:12px;color:#718096;">Soal ${progress}</p>
-            <p style="font-size:12px;color:#718096;">Skor: ${listeningScore}</p>
+        <div style="background:var(--card-soft);padding:12px;border-radius:10px;margin-bottom:15px;">
+            <p style="font-size:12px;color:var(--muted);">Soal ${progress}</p>
+            <p style="font-size:12px;color:var(--muted);">Skor: ${listeningScore}</p>
         </div>
-        <div style="background:#f1f5ff;padding:22px;border-radius:16px;margin-bottom:15px;text-align:center;">
-            <p style="color:#718096;font-size:12px;margin-bottom:14px;">Dengarkan kata berikut, lalu pilih artinya:</p>
+        <div style="background:var(--card-soft);padding:22px;border-radius:16px;margin-bottom:15px;text-align:center;">
+            <p style="color:var(--muted);font-size:12px;margin-bottom:14px;">Dengarkan kata berikut, lalu pilih artinya:</p>
             <button onclick="speakWord(decodeURIComponent('${speakEncoded}'))"
-                style="padding:16px 28px;background:#2878e5;color:white;border:0;border-radius:12px;font-size:16px;font-weight:600;">
+                style="padding:16px 28px;background:var(--blue);color:white;border:0;border-radius:12px;font-size:16px;font-weight:600;">
                 🔊 Putar Audio</button>
         </div>
         <div>${optionsHtml}</div>
-        ${listeningAnswered ? `<button onclick="nextListening()" style="width:100%;padding:14px;margin-top:10px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">
+        ${listeningAnswered ? `<button onclick="nextListening()" style="width:100%;padding:14px;margin-top:10px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">
             ${listeningIndex + 1 < listeningQuestions.length ? "Soal Berikutnya →" : "Lihat Hasil →"}</button>` : ""}
     `);
 
@@ -975,13 +1115,13 @@ function showListeningResult() {
     const total = listeningQuestions.length;
     const percent = total ? Math.round(listeningScore / total * 100) : 0;
     setPage("🎧 Hasil Listening", "Berikut hasil latihan mendengarkan kamu.", `
-        <div style="background:#f1f5ff;padding:25px;border-radius:16px;text-align:center;">
-            <p style="font-size:14px;color:#718096;">Skor Kamu</p>
-            <h1 style="font-size:52px;color:#2878e5;margin:10px 0;">${listeningScore}/${total}</h1>
+        <div style="background:var(--card-soft);padding:25px;border-radius:16px;text-align:center;">
+            <p style="font-size:14px;color:var(--muted);">Skor Kamu</p>
+            <h1 style="font-size:52px;color:var(--blue);margin:10px 0;">${listeningScore}/${total}</h1>
             <p style="font-size:18px;font-weight:600;">${percent}%</p>
         </div>
         <div style="display:grid;gap:10px;margin-top:20px;">
-            <button onclick="startListening()" style="width:100%;padding:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🔁 Ulangi</button>
+            <button onclick="startListening()" style="width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🔁 Ulangi</button>
             <button onclick="showListeningMenu()" style="width:100%;padding:14px;">⚙️ Ubah Pengaturan</button>
             <button onclick="goHome()" style="width:100%;padding:14px;">🏠 Kembali ke Menu</button>
         </div>
@@ -1000,10 +1140,10 @@ function showReviewPage() {
 
     if (!totalTracked) {
         setPage("🔁 Review", "Kata yang perlu diulang hari ini.", `
-            <div style="background:#f1f5ff;padding:25px;border-radius:16px;text-align:center;">
+            <div style="background:var(--card-soft);padding:25px;border-radius:16px;text-align:center;">
                 <h1 style="font-size:48px;margin-bottom:10px;">📭</h1>
                 <p>Belum ada kata yang perlu diulang.</p>
-                <p style="font-size:13px;color:#718096;margin-top:10px;">Main quiz atau flashcard dulu — kata yang salah akan masuk antrian review.</p>
+                <p style="font-size:13px;color:var(--muted);margin-top:10px;">Main quiz atau flashcard dulu — kata yang salah akan masuk antrian review.</p>
             </div>
             <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>
         `);
@@ -1012,10 +1152,10 @@ function showReviewPage() {
 
     if (!dueWords.length) {
         setPage("🔁 Review", "Kata yang perlu diulang hari ini.", `
-            <div style="background:#f1f5ff;padding:25px;border-radius:16px;text-align:center;">
+            <div style="background:var(--card-soft);padding:25px;border-radius:16px;text-align:center;">
                 <h1 style="font-size:48px;margin-bottom:10px;">✅</h1>
                 <p>Tidak ada review yang perlu diulang.</p>
-                <p style="font-size:13px;color:#718096;margin-top:10px;">Total kata di sistem SRS: ${totalTracked}</p>
+                <p style="font-size:13px;color:var(--muted);margin-top:10px;">Total kata di sistem SRS: ${totalTracked}</p>
             </div>
             <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>
         `);
@@ -1036,7 +1176,7 @@ function showReviewPage() {
             <strong>${dueWords.length} kata</strong> masuk antrian review.
         </div>
         <div style="margin-bottom:15px;">${listHtml}</div>
-        <button onclick="startReviewQuiz()" style="width:100%;padding:14px;background:#2878e5;color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Review (${dueWords.length} kata)</button>
+        <button onclick="startReviewQuiz()" style="width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Review (${dueWords.length} kata)</button>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>
     `);
 }
@@ -1079,17 +1219,13 @@ function startReviewQuiz() {
 }
 
 // ==============================
-// GRAMMAR (BARU — MATERI LENGKAP)
+// GRAMMAR
 // ==============================
 const grammarLessons = [
     {
         title: "Verb 'to be' (am / is / are)",
         desc: "Kata kerja penghubung untuk menyatakan keadaan, identitas, atau profesi.",
-        rules: [
-            "I → am",
-            "He / She / It → is",
-            "You / We / They → are"
-        ],
+        rules: ["I → am", "He / She / It → is", "You / We / They → are"],
         examples: [
             { en: "I am a student.", id: "Saya seorang murid." },
             { en: "She is my sister.", id: "Dia adalah saudara perempuanku." },
@@ -1099,10 +1235,7 @@ const grammarLessons = [
     {
         title: "Simple Present Tense",
         desc: "Dipakai untuk kebiasaan, fakta umum, atau jadwal tetap.",
-        rules: [
-            "I / You / We / They + verb (bentuk dasar)",
-            "He / She / It + verb + s/es"
-        ],
+        rules: ["I / You / We / They + verb (bentuk dasar)", "He / She / It + verb + s/es"],
         examples: [
             { en: "I eat breakfast every morning.", id: "Saya makan sarapan setiap pagi." },
             { en: "She works in a bank.", id: "Dia bekerja di bank." }
@@ -1111,12 +1244,7 @@ const grammarLessons = [
     {
         title: "Present Continuous Tense",
         desc: "Dipakai untuk kegiatan yang sedang berlangsung sekarang.",
-        rules: [
-            "Subject + am/is/are + verb-ing",
-            "I → am + verb-ing",
-            "He/She/It → is + verb-ing",
-            "You/We/They → are + verb-ing"
-        ],
+        rules: ["Subject + am/is/are + verb-ing", "I → am + verb-ing", "He/She/It → is + verb-ing", "You/We/They → are + verb-ing"],
         examples: [
             { en: "I am reading a book.", id: "Saya sedang membaca buku." },
             { en: "They are playing football.", id: "Mereka sedang bermain sepak bola." }
@@ -1125,11 +1253,7 @@ const grammarLessons = [
     {
         title: "Simple Past Tense",
         desc: "Dipakai untuk kejadian yang selesai di masa lalu.",
-        rules: [
-            "Subject + verb-2 (bentuk lampau)",
-            "Verb beraturan + ed (work → worked)",
-            "Verb tak beraturan berubah sendiri (go → went, eat → ate)"
-        ],
+        rules: ["Subject + verb-2 (bentuk lampau)", "Verb beraturan + ed (work → worked)", "Verb tak beraturan berubah sendiri (go → went, eat → ate)"],
         examples: [
             { en: "I worked yesterday.", id: "Saya bekerja kemarin." },
             { en: "She went to school.", id: "Dia pergi ke sekolah." }
@@ -1138,11 +1262,7 @@ const grammarLessons = [
     {
         title: "Articles (a / an / the)",
         desc: "Kata sandang yang dipakai sebelum kata benda.",
-        rules: [
-            "a → sebelum huruf konsonan (a book)",
-            "an → sebelum huruf vokal (an apple)",
-            "the → benda yang spesifik / sudah disebut sebelumnya (the book on the table)"
-        ],
+        rules: ["a → sebelum huruf konsonan (a book)", "an → sebelum huruf vokal (an apple)", "the → benda spesifik / sudah disebut (the book on the table)"],
         examples: [
             { en: "I have a cat.", id: "Saya punya seekor kucing." },
             { en: "She ate an egg.", id: "Dia makan sebutir telur." },
@@ -1152,12 +1272,7 @@ const grammarLessons = [
     {
         title: "Plural Nouns",
         desc: "Cara mengubah kata benda menjadi bentuk jamak.",
-        rules: [
-            "Umumnya + s (book → books)",
-            "Berakhiran s, x, ch, sh → + es (box → boxes, watch → watches)",
-            "Berakhiran y setelah konsonan → y berubah jadi ies (city → cities)",
-            "Tidak beraturan: man → men, child → children, woman → women"
-        ],
+        rules: ["Umumnya + s (book → books)", "Berakhiran s, x, ch, sh → + es (box → boxes)", "Berakhiran y setelah konsonan → ies (city → cities)", "Tidak beraturan: man → men, child → children"],
         examples: [
             { en: "I have two books.", id: "Saya punya dua buku." },
             { en: "There are many children.", id: "Ada banyak anak-anak." }
@@ -1166,12 +1281,7 @@ const grammarLessons = [
     {
         title: "Pronouns (I, me, my, mine)",
         desc: "Kata ganti yang berubah tergantung perannya di kalimat.",
-        rules: [
-            "Subject: I, you, he, she, it, we, they",
-            "Object: me, you, him, her, it, us, them",
-            "Possessive adjective: my, your, his, her, its, our, their",
-            "Possessive pronoun: mine, yours, his, hers, ours, theirs"
-        ],
+        rules: ["Subject: I, you, he, she, it, we, they", "Object: me, you, him, her, it, us, them", "Possessive adjective: my, your, his, her, its, our, their", "Possessive pronoun: mine, yours, his, hers, ours, theirs"],
         examples: [
             { en: "She gave me her book.", id: "Dia memberiku bukunya." },
             { en: "This pen is mine.", id: "Pulpen ini milikku." }
@@ -1180,11 +1290,7 @@ const grammarLessons = [
     {
         title: "Prepositions of Place (in, on, at)",
         desc: "Kata depan untuk menyatakan posisi atau tempat.",
-        rules: [
-            "in → di dalam / di area besar (in the room, in Jakarta)",
-            "on → di atas permukaan (on the table, on the wall)",
-            "at → di titik spesifik (at the door, at school)"
-        ],
+        rules: ["in → di dalam / area besar (in the room, in Jakarta)", "on → di atas permukaan (on the table, on the wall)", "at → di titik spesifik (at the door, at school)"],
         examples: [
             { en: "The cat is in the box.", id: "Kucing itu ada di dalam kotak." },
             { en: "My book is on the table.", id: "Buku saya ada di atas meja." },
