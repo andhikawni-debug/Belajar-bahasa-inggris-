@@ -346,7 +346,7 @@ main {
 .box-badge.box-4 { background: #d1fae5; color: #065f46; }
 .box-badge.box-5 { background: #c8f0d8; color: #14532d; }
 
-/* Input typing */
+/* Typing input */
 .typing-input {
     width: 100%;
     padding: 16px;
@@ -371,6 +371,42 @@ main {
 .typing-input.wrong {
     border-color: var(--red);
     background: #fef2f2;
+}
+
+/* Grammar */
+.grammar-card {
+    background: #f8f9fc;
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+}
+
+.grammar-card h3 {
+    color: var(--blue-dark);
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.grammar-card p {
+    font-size: 13px;
+    color: var(--dark);
+    line-height: 1.6;
+    margin-bottom: 6px;
+}
+
+.grammar-card .example-en {
+    background: #e8eefc;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.grammar-card .example-id {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-style: italic;
 }
 
 footer {
