@@ -1,41 +1,35 @@
 
 const vocabulary = [
-    // BASIC ENGLISH
     ["hello","halo","he-lo","Hello, my name is John.","Halo, nama saya John.","Basic English"],
     ["goodbye","selamat tinggal","gud-bai","Goodbye, see you tomorrow.","Selamat tinggal, sampai besok.","Basic English"],
     ["please","tolong atau silakan","pliz","Please help me.","Tolong bantu saya.","Basic English"],
     ["thank","berterima kasih","thengk","Thank you for your help.","Terima kasih atas bantuanmu.","Basic English"],
     ["sorry","maaf","so-ri","I am sorry.","Saya minta maaf.","Basic English"],
 
-    // DAILY LIFE
     ["wake","bangun","weik","I wake up early.","Saya bangun lebih awal.","Daily Life"],
     ["sleep","tidur","slip","I sleep at night.","Saya tidur pada malam hari.","Daily Life"],
     ["eat","makan","it","I eat breakfast.","Saya makan sarapan.","Daily Life"],
     ["drink","minum","dringk","I drink water.","Saya minum air.","Daily Life"],
     ["work","bekerja","werk","I work every day.","Saya bekerja setiap hari.","Daily Life"],
 
-    // PEOPLE & FAMILY
     ["person","orang","per-sen","She is a kind person.","Dia orang yang baik.","People & Family"],
     ["family","keluarga","fe-mi-li","My family is happy.","Keluarga saya bahagia.","People & Family"],
     ["father","ayah","fa-dher","My father is working.","Ayah saya sedang bekerja.","People & Family"],
     ["mother","ibu","ma-dher","My mother is cooking.","Ibu saya sedang memasak.","People & Family"],
     ["friend","teman","frend","He is my friend.","Dia teman saya.","People & Family"],
 
-    // FOOD & HEALTH
     ["food","makanan","fud","This food is delicious.","Makanan ini lezat.","Food & Health"],
     ["water","air","wo-ter","Water is important.","Air itu penting.","Food & Health"],
     ["rice","beras atau nasi","rais","I eat rice every day.","Saya makan nasi setiap hari.","Food & Health"],
     ["fruit","buah","frut","Fruit is healthy.","Buah itu menyehatkan.","Food & Health"],
     ["healthy","sehat","hel-thi","Healthy food is important.","Makanan sehat itu penting.","Food & Health"],
 
-    // EDUCATION
     ["book","buku","buk","I read a book.","Saya membaca buku.","Education"],
     ["learn","belajar","lern","I learn English.","Saya belajar bahasa Inggris.","Education"],
     ["study","belajar atau mempelajari","sta-di","I study every day.","Saya belajar setiap hari.","Education"],
     ["teacher","guru","ti-cher","The teacher is kind.","Guru itu baik.","Education"],
     ["student","murid atau siswa","stu-dent","The student reads a book.","Murid itu membaca buku.","Education"],
 
-    // ECONOMICS
     ["economy","perekonomian","i-ko-no-mi","The economy is growing.","Perekonomian sedang berkembang.","Economics"],
     ["money","uang","ma-ni","Money is used to buy goods.","Uang digunakan untuk membeli barang.","Economics"],
     ["goods","barang","gudz","People buy goods every day.","Orang membeli barang setiap hari.","Economics"],
@@ -57,14 +51,12 @@ const vocabulary = [
     ["choice","pilihan","chois","People must make a choice.","Orang harus membuat pilihan.","Economics"],
     ["scarcity","kelangkaan","sker-si-ti","Scarcity affects the economy.","Kelangkaan memengaruhi perekonomian.","Economics"],
 
-    // BUSINESS
     ["company","perusahaan","kam-pe-ni","The company is growing.","Perusahaan itu berkembang.","Business"],
     ["customer","pelanggan","kas-te-mer","The customer buys a product.","Pelanggan membeli produk.","Business"],
     ["product","produk","pro-dakt","This product is useful.","Produk ini berguna.","Business"],
     ["sales","penjualan","seils","Sales are increasing.","Penjualan sedang meningkat.","Business"],
     ["manager","manajer","me-ne-jer","The manager leads the team.","Manajer memimpin tim.","Business"],
 
-    // FINANCE & INVESTING
     ["invest","berinvestasi","in-vest","I invest for the future.","Saya berinvestasi untuk masa depan.","Finance & Investing"],
     ["stock","saham","stok","He buys company stock.","Dia membeli saham perusahaan.","Finance & Investing"],
     ["dividend","dividen","di-vi-den","The company pays a dividend.","Perusahaan membayar dividen.","Finance & Investing"],
@@ -85,7 +77,6 @@ const categories = {
 
 let currentCategory = "";
 let currentWord = 0;
-
 let learnedWords = [];
 
 try {
@@ -96,22 +87,24 @@ try {
     learnedWords = [];
 }
 
-if (!Array.isArray(learnedWords)) learnedWords = [];
+if (!Array.isArray(learnedWords)) {
+    learnedWords = [];
+}
 
 // ==============================
-// DATA KOSAKATA
+// DATA DAN UTILITAS
 // ==============================
 
 function getWords() {
     return vocabulary
         .filter(item => item[5] === currentCategory)
         .map(item => ({
-            word:item[0],
-            meaning:item[1],
-            pronunciation:item[2],
-            example:item[3],
-            translation:item[4],
-            category:item[5]
+            word: item[0],
+            meaning: item[1],
+            pronunciation: item[2],
+            example: item[3],
+            translation: item[4],
+            category: item[5]
         }));
 }
 
@@ -119,6 +112,17 @@ function setPage(title, description, content) {
     document.getElementById("page-title").textContent = title;
     document.getElementById("page-description").textContent = description;
     document.getElementById("page-content").innerHTML = content;
+}
+
+function saveLearnedWords() {
+    try {
+        localStorage.setItem(
+            "englishMasterLearnedWords",
+            JSON.stringify(learnedWords)
+        );
+    } catch (error) {
+        console.error("Gagal menyimpan progres:", error);
+    }
 }
 
 // ==============================
@@ -129,7 +133,6 @@ function openPage(pageName) {
     document.querySelector(".welcome").hidden = true;
     document.querySelector(".daily-progress").hidden = true;
     document.querySelector(".learning-menu").hidden = true;
-
     document.getElementById("learning-page").hidden = false;
 
     if (pageName === "vocabulary") {
@@ -140,9 +143,9 @@ function openPage(pageName) {
         showQuizMenu();
     } else {
         const pages = {
-            listening:["🎧 Listening","Latihan mendengarkan."],
-            grammar:["📝 Grammar","Belajar tata bahasa."],
-            reading:["📖 Reading","Latihan membaca."]
+            listening: ["🎧 Listening", "Latihan mendengarkan."],
+            grammar: ["📝 Grammar", "Belajar tata bahasa."],
+            reading: ["📖 Reading", "Latihan membaca."]
         };
 
         if (!pages[pageName]) return;
@@ -154,7 +157,17 @@ function openPage(pageName) {
         );
     }
 
-    window.scrollTo(0,0);
+    window.scrollTo(0, 0);
+}
+
+function goHome() {
+    document.getElementById("learning-page").hidden = true;
+    document.querySelector(".welcome").hidden = false;
+    document.querySelector(".daily-progress").hidden = false;
+    document.querySelector(".learning-menu").hidden = false;
+
+    updateProgress();
+    window.scrollTo(0, 0);
 }
 
 // ==============================
@@ -166,7 +179,10 @@ function showCategories() {
 
     Object.keys(categories).forEach(category => {
         const words = vocabulary.filter(item => item[5] === category);
-        const learned = words.filter(item => learnedWords.includes(item[0])).length;
+        const learned = words.filter(
+            item => learnedWords.includes(item[0])
+        ).length;
+
         const percent = words.length
             ? Math.round(learned / words.length * 100)
             : 0;
@@ -176,7 +192,9 @@ function showCategories() {
                 style="padding:17px;text-align:left;background:#f1f5ff;border:0;border-radius:14px;color:#202b45;">
                 <strong>${category}</strong>
                 <p style="margin-top:6px;font-size:12px;">${categories[category]}</p>
-                <p style="margin-top:8px;font-size:12px;">${learned}/${words.length} kata dipelajari (${percent}%)</p>
+                <p style="margin-top:8px;font-size:12px;">
+                    ${learned}/${words.length} kata dipelajari (${percent}%)
+                </p>
                 <div style="height:7px;background:#dce5f5;border-radius:10px;margin-top:8px;">
                     <div style="height:7px;width:${percent}%;background:#3978f6;border-radius:10px;"></div>
                 </div>
@@ -217,15 +235,13 @@ function showVocabulary() {
         </button>
 
         <div style="margin:15px 0;">
-            <input id="word-search"
-                type="search"
+            <input id="word-search" type="search"
                 placeholder="Cari kata Inggris atau artinya..."
                 oninput="renderWordList()"
                 style="width:100%;padding:13px;border:1px solid #ccd5e5;border-radius:10px;font-size:15px;">
         </div>
 
-        <select id="word-filter"
-            onchange="renderWordList()"
+        <select id="word-filter" onchange="renderWordList()"
             style="width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:10px;margin-bottom:15px;">
             <option value="all">Semua kosakata</option>
             <option value="learned">Sudah dipelajari</option>
@@ -285,6 +301,8 @@ function renderWordList() {
     const searchInput = document.getElementById("word-search");
     const filterInput = document.getElementById("word-filter");
 
+    if (!searchInput || !filterInput) return;
+
     const query = searchInput.value.trim().toLowerCase();
     const filter = filterInput.value;
 
@@ -310,17 +328,13 @@ function renderWordList() {
     `;
 
     if (!results.length) {
-        html += `
-            <p style="padding:15px;background:#f1f5ff;border-radius:10px;">
-                Kosakata tidak ditemukan.
-            </p>`;
+        html += `<p style="padding:15px;background:#f1f5ff;border-radius:10px;">Kosakata tidak ditemukan.</p>`;
     } else {
         html += results.map(item => `
             <button onclick="openWordByName('${item.word}')"
                 style="width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:13px;margin-bottom:8px;border:0;border-radius:10px;background:#f1f5ff;color:#202b45;">
                 <span>
-                    <strong>${item.word}</strong>
-                    <br>
+                    <strong>${item.word}</strong><br>
                     <small>${item.meaning}</small>
                 </span>
                 <span>${learnedWords.includes(item.word) ? "✓" : "○"}</span>
@@ -348,8 +362,9 @@ function playWord() {
     }
 
     const words = getWords();
-    const speech = new SpeechSynthesisUtterance(words[currentWord].word);
+    if (!words[currentWord]) return;
 
+    const speech = new SpeechSynthesisUtterance(words[currentWord].word);
     speech.lang = "en-US";
     speech.rate = 0.8;
 
@@ -376,7 +391,10 @@ function previousWord() {
 }
 
 function toggleLearned() {
-    const word = getWords()[currentWord].word;
+    const words = getWords();
+    if (!words[currentWord]) return;
+
+    const word = words[currentWord].word;
 
     if (learnedWords.includes(word)) {
         learnedWords = learnedWords.filter(item => item !== word);
@@ -384,13 +402,97 @@ function toggleLearned() {
         learnedWords.push(word);
     }
 
-    localStorage.setItem(
-        "englishMasterLearnedWords",
-        JSON.stringify(learnedWords)
-    );
-
+    saveLearnedWords();
     showVocabulary();
     updateProgress();
+}
+
+// ==============================
+// PROGRESS
+// ==============================
+
+function updateProgress() {
+    const total = vocabulary.length;
+    const learned = learnedWords.filter(word =>
+        vocabulary.some(item => item[0] === word)
+    ).length;
+
+    const percent = total
+        ? Math.round(learned / total * 100)
+        : 0;
+
+    const text = document.getElementById("progress-text");
+    const fill = document.getElementById("progress-fill");
+
+    if (text) {
+        text.textContent = learned + " dari " + total + " kata dipelajari";
+    }
+
+    if (fill) {
+        fill.style.width = percent + "%";
+    }
+}
+
+function showProgress() {
+    const total = vocabulary.length;
+    const learned = vocabulary.filter(
+        item => learnedWords.includes(item[0])
+    ).length;
+
+    const remaining = total - learned;
+    const percent = Math.round(learned / total * 100);
+
+    setPage(
+        "📊 Progress Belajar",
+        "Lihat perkembangan belajar kosakatamu.",
+        `
+        <div style="background:#f1f5ff;padding:20px;border-radius:15px;">
+            <h2>${percent}%</h2>
+            <p>Progress keseluruhan</p>
+            <div style="height:10px;background:#dce5f5;border-radius:10px;margin-top:12px;">
+                <div style="height:10px;width:${percent}%;background:#3978f6;border-radius:10px;"></div>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:15px;">
+            <div style="background:#f1f5ff;padding:18px;border-radius:12px;">
+                <h2>${learned}</h2>
+                <p>Sudah dipelajari</p>
+            </div>
+            <div style="background:#f1f5ff;padding:18px;border-radius:12px;">
+                <h2>${remaining}</h2>
+                <p>Belum dipelajari</p>
+            </div>
+        </div>
+
+        <h3 style="margin-top:22px;">Progress per kategori</h3>
+        <div style="display:grid;gap:12px;margin-top:12px;">
+            ${Object.keys(categories).map(category => {
+                const words = vocabulary.filter(item => item[5] === category);
+                const count = words.filter(item =>
+                    learnedWords.includes(item[0])
+                ).length;
+                const pct = Math.round(count / words.length * 100);
+
+                return `
+                    <div style="background:#f8f9fc;padding:14px;border-radius:12px;">
+                        <strong>${category}</strong>
+                        <p style="font-size:12px;margin:5px 0;">
+                            ${count}/${words.length} kata (${pct}%)
+                        </p>
+                        <div style="height:7px;background:#dce5f5;border-radius:10px;">
+                            <div style="height:7px;width:${pct}%;background:#3978f6;border-radius:10px;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("")}
+        </div>
+
+        <button onclick="goHome()" style="width:100%;padding:13px;margin-top:20px;">
+            ← Kembali ke Menu
+        </button>
+        `
+    );
 }
 
 // ==============================
@@ -406,17 +508,16 @@ let quizDirection = "mixed";
 let quizPool = [];
 
 function showQuizMenu() {
-    let categoryOptions = `
-        <option value="all">Semua kategori</option>
-    `;
+    let categoryOptions = `<option value="all">Semua kategori</option>`;
 
     Object.keys(categories).forEach(category => {
-        categoryOptions += `
-            <option value="${category}">${category}</option>
-        `;
+        categoryOptions += `<option value="${category}">${category}</option>`;
     });
 
-    const html = `
+    setPage(
+        "🧩 Word Quiz",
+        "Pilih pengaturan kuis sebelum mulai.",
+        `
         <div style="background:#f1f5ff;padding:20px;border-radius:15px;">
             <h3 style="margin-bottom:10px;">🧩 Siap menguji kemampuanmu?</h3>
             <p style="color:#64748b;font-size:14px;">
@@ -426,16 +527,14 @@ function showQuizMenu() {
 
         <div style="margin-top:20px;">
             <label><strong>Pilih kategori</strong></label>
-            <select id="quiz-category"
-                style="width:100%;padding:13px;margin-top:8px;border:1px solid #ccd5e5;border-radius:10px;">
+            <select id="quiz-category" style="width:100%;padding:13px;margin-top:8px;">
                 ${categoryOptions}
             </select>
         </div>
 
         <div style="margin-top:18px;">
             <label><strong>Tingkat kesulitan</strong></label>
-            <select id="quiz-level"
-                style="width:100%;padding:13px;margin-top:8px;border:1px solid #ccd5e5;border-radius:10px;">
+            <select id="quiz-level" style="width:100%;padding:13px;margin-top:8px;">
                 <option value="5">Mudah - 5 soal</option>
                 <option value="10" selected>Normal - 10 soal</option>
                 <option value="15">Sulit - 15 soal</option>
@@ -444,8 +543,7 @@ function showQuizMenu() {
 
         <div style="margin-top:18px;">
             <label><strong>Jenis pertanyaan</strong></label>
-            <select id="quiz-direction"
-                style="width:100%;padding:13px;margin-top:8px;border:1px solid #ccd5e5;border-radius:10px;">
+            <select id="quiz-direction" style="width:100%;padding:13px;margin-top:8px;">
                 <option value="mixed">Campuran</option>
                 <option value="english">Inggris ke Indonesia</option>
                 <option value="indonesia">Indonesia ke Inggris</option>
@@ -457,20 +555,14 @@ function showQuizMenu() {
             Mulai Kuis →
         </button>
 
-        <button onclick="goHome()"
-            style="width:100%;padding:12px;margin-top:10px;">
+        <button onclick="goHome()" style="width:100%;padding:12px;margin-top:10px;">
             ← Kembali ke Menu
         </button>
 
         <p style="font-size:12px;color:#718096;margin-top:15px;">
-            Catatan: jumlah soal akan disesuaikan jika kategori memiliki kosakata lebih sedikit.
+            Jumlah soal disesuaikan dengan jumlah kosakata yang tersedia.
         </p>
-    `;
-
-    setPage(
-        "🧩 Word Quiz",
-        "Pilih pengaturan kuis sebelum mulai.",
-        html
+        `
     );
 }
 
@@ -492,18 +584,18 @@ function startQuiz() {
 
     quizPool = category === "all"
         ? vocabulary.map(item => ({
-            word:item[0],
-            meaning:item[1]
+            word: item[0],
+            meaning: item[1]
         }))
         : vocabulary
             .filter(item => item[5] === category)
             .map(item => ({
-                word:item[0],
-                meaning:item[1]
+                word: item[0],
+                meaning: item[1]
             }));
 
     if (quizPool.length < 4) {
-        alert("Kategori ini belum memiliki cukup kosakata untuk kuis.");
+        alert("Belum cukup kosakata untuk kuis.");
         return;
     }
 
@@ -514,11 +606,201 @@ function startQuiz() {
         let direction = quizDirection;
 
         if (direction === "mixed") {
-            direction = Math.random() < 0.5
-                ? "english"
-                : "indonesia";
+            direction = Math.random() < 0.5 ? "english" : "indonesia";
         }
 
         const correctAnswer = direction === "english"
             ? item.meaning
-            : i
+            : item.word;
+
+        const wrongAnswers = shuffleArray(
+            quizPool.filter(other => other.word !== item.word)
+        )
+            .slice(0, 3)
+            .map(other =>
+                direction === "english" ? other.meaning : other.word
+            );
+
+        return {
+            question: direction === "english" ? item.word : item.meaning,
+            correctAnswer,
+            options: shuffleArray([correctAnswer, ...wrongAnswers])
+        };
+    });
+
+    quizIndex = 0;
+    quizScore = 0;
+    quizCorrectCount = 0;
+    quizAnswered = false;
+
+    showQuizQuestion();
+}
+
+function showQuizQuestion() {
+    if (quizIndex >= quizQuestions.length) {
+        showQuizResult();
+        return;
+    }
+
+    quizAnswered = false;
+
+    const question = quizQuestions[quizIndex];
+    const percent = Math.round(
+        (quizIndex / quizQuestions.length) * 100
+    );
+
+    const optionsHTML = question.options.map((option, index) => `
+        <button onclick="answerQuiz(${index})"
+            id="quiz-option-${index}"
+            style="width:100%;padding:15px;margin-top:10px;text-align:left;background:#f1f5ff;border:1px solid #dce5f5;border-radius:12px;color:#202b45;">
+            ${String.fromCharCode(65 + index)}. ${option}
+        </button>
+    `).join("");
+
+    setPage(
+        "🧩 Word Quiz",
+        "Pertanyaan " + (quizIndex + 1) + " dari " + quizQuestions.length,
+        `
+        <div style="height:8px;background:#dce5f5;border-radius:10px;margin-bottom:20px;">
+            <div style="height:8px;width:${percent}%;background:#3978f6;border-radius:10px;"></div>
+        </div>
+
+        <p style="color:#718096;">Soal ${quizIndex + 1} / ${quizQuestions.length}</p>
+
+        <div style="background:#f1f5ff;padding:25px;border-radius:15px;margin-top:12px;">
+            <p style="font-size:13px;color:#718096;">PILIH JAWABAN YANG BENAR</p>
+            <h2 style="margin-top:15px;font-size:25px;">
+                ${question.question}
+            </h2>
+        </div>
+
+        <div style="margin-top:15px;">
+            ${optionsHTML}
+        </div>
+
+        <div id="quiz-feedback" style="margin-top:15px;"></div>
+
+        <button id="quiz-next" onclick="nextQuizQuestion()"
+            style="display:none;width:100%;padding:15px;margin-top:15px;background:#2878e5;color:white;border:0;border-radius:12px;">
+            Soal Berikutnya →
+        </button>
+
+        <p style="text-align:center;margin-top:20px;color:#718096;">
+            Skor: ${quizScore}
+        </p>
+        `
+    );
+}
+
+function answerQuiz(optionIndex) {
+    if (quizAnswered) return;
+
+    quizAnswered = true;
+
+    const question = quizQuestions[quizIndex];
+    const selected = question.options[optionIndex];
+    const correct = selected === question.correctAnswer;
+
+    if (correct) {
+        quizScore += 10;
+        quizCorrectCount++;
+    }
+
+    question.options.forEach((option, index) => {
+        const button = document.getElementById("quiz-option-" + index);
+        if (!button) return;
+
+        button.disabled = true;
+
+        if (option === question.correctAnswer) {
+            button.style.background = "#d1fae5";
+            button.style.borderColor = "#16a36a";
+        } else if (index === optionIndex) {
+            button.style.background = "#fee2e2";
+            button.style.borderColor = "#dc2626";
+        }
+    });
+
+    const feedback = document.getElementById("quiz-feedback");
+
+    feedback.innerHTML = correct
+        ? `<div style="padding:15px;background:#d1fae5;border-radius:12px;color:#166534;">
+            <strong>✓ Jawaban benar!</strong><p>+10 poin</p>
+           </div>`
+        : `<div style="padding:15px;background:#fee2e2;border-radius:12px;color:#991b1b;">
+            <strong>✗ Jawaban belum tepat.</strong>
+            <p>Jawaban benar: ${question.correctAnswer}</p>
+           </div>`;
+
+    document.getElementById("quiz-next").style.display = "block";
+
+    document.getElementById("quiz-next").textContent =
+        quizIndex === quizQuestions.length - 1
+            ? "Lihat Hasil →"
+            : "Soal Berikutnya →";
+}
+
+function nextQuizQuestion() {
+    if (!quizAnswered) return;
+
+    quizIndex++;
+    showQuizQuestion();
+}
+
+function showQuizResult() {
+    const total = quizQuestions.length;
+    const wrong = total - quizCorrectCount;
+    const percent = Math.round(quizCorrectCount / total * 100);
+
+    let message = "Terus berlatih. Kemampuan berkembang dengan latihan.";
+
+    if (percent >= 80) {
+        message = "Hebat! Kamu menguasai banyak kosakata.";
+    } else if (percent >= 60) {
+        message = "Bagus! Terus tingkatkan kemampuanmu.";
+    }
+
+    setPage(
+        "🏆 Hasil Word Quiz",
+        "Kuis telah selesai.",
+        `
+        <div style="background:#f1f5ff;padding:25px;border-radius:16px;text-align:center;">
+            <div style="font-size:45px;">🏆</div>
+            <h1 style="font-size:40px;color:#2878e5;margin:10px 0;">
+                ${percent}%
+            </h1>
+            <h2>${quizScore} poin</h2>
+            <p style="margin-top:10px;">${message}</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:15px;">
+            <div style="background:#d1fae5;padding:18px;border-radius:12px;text-align:center;">
+                <h2>${quizCorrectCount}</h2>
+                <p>Jawaban benar</p>
+            </div>
+            <div style="background:#fee2e2;padding:18px;border-radius:12px;text-align:center;">
+                <h2>${wrong}</h2>
+                <p>Jawaban salah</p>
+            </div>
+        </div>
+
+        <button onclick="showQuizMenu()"
+            style="width:100%;padding:15px;margin-top:20px;background:#2878e5;color:white;border:0;border-radius:12px;">
+            ↻ Coba Kuis Lagi
+        </button>
+
+        <button onclick="goHome()"
+            style="width:100%;padding:13px;margin-top:10px;">
+            ← Kembali ke Menu
+        </button>
+        `
+    );
+}
+
+// ==============================
+// SAAT APLIKASI DIMUAT
+// ==============================
+
+updateProgress();
+
+console.log("English Master berhasil dijalankan.");
