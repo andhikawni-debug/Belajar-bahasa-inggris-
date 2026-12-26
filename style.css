@@ -43,7 +43,6 @@ body {
     transition: background 0.3s, color 0.3s;
 }
 
-/* Animasi masuk halaman */
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
@@ -63,7 +62,6 @@ body {
     align-items: center;
     box-shadow: var(--shadow-md);
 }
-
 .header h1 { font-size: 24px; letter-spacing: -0.5px; }
 .header p { font-size: 12px; margin-top: 4px; opacity: 0.85; }
 
@@ -110,7 +108,6 @@ main { padding: 20px; }
     margin: 14px 0;
     overflow: hidden;
 }
-
 #progress-fill {
     width: 0%;
     height: 100%;
@@ -136,7 +133,6 @@ main { padding: 20px; }
     gap: 14px;
     margin-top: 15px;
 }
-
 .menu-item {
     background: var(--card-bg);
     border: none;
@@ -184,7 +180,18 @@ main { padding: 20px; }
     margin-bottom: 18px !important;
 }
 
-/* Flashcard */
+.number-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    background: var(--card-bg);
+    color: var(--dark);
+    font-family: inherit;
+}
+.number-input:focus { outline: none; border-color: var(--blue); }
+
 .flashcard {
     background: linear-gradient(135deg, var(--blue), var(--purple));
     color: white;
@@ -216,7 +223,6 @@ main { padding: 20px; }
 .fc-wrong { background: #fde0e0; color: #c0392b; }
 .fc-right { background: var(--green); color: white; }
 
-/* Statistik */
 .stat-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -233,13 +239,11 @@ main { padding: 20px; }
 .stat-card:hover { transform: translateY(-2px); }
 .stat-card h2 { font-size: 26px; color: var(--blue); margin-bottom: 4px; }
 .stat-card p { font-size: 12px; color: var(--muted); }
-
 .stat-card:nth-child(1) { background: #e8f4fd; color: #202b45; }
 .stat-card:nth-child(2) { background: #fef3c7; color: #202b45; }
 .stat-card:nth-child(3) { background: #d1fae5; color: #202b45; }
 .stat-card:nth-child(4) { background: #ede9fe; color: #202b45; }
 
-/* Review */
 .review-item {
     display: flex;
     justify-content: space-between;
@@ -266,7 +270,6 @@ main { padding: 20px; }
 .box-badge.box-4 { background: #d1fae5; color: #065f46; }
 .box-badge.box-5 { background: #c8f0d8; color: #14532d; }
 
-/* Typing */
 .typing-input {
     width: 100%;
     padding: 16px;
@@ -283,7 +286,6 @@ main { padding: 20px; }
 .typing-input.correct { border-color: var(--green); background: #f0fdf4; color: #202b45; }
 .typing-input.wrong { border-color: var(--red); background: #fef2f2; color: #202b45; }
 
-/* Grammar */
 .grammar-card {
     background: var(--card-soft);
     padding: 16px;
@@ -302,26 +304,27 @@ main { padding: 20px; }
 }
 .grammar-card .example-id { font-size: 12px; color: var(--muted); margin-top: 4px; font-style: italic; }
 
-/* ==============================
-   MATCHING GAME — 2 KOLOM + GARIS SVG
-   ============================== */
-.matching-container {
+/* Matching — 2 kolom kaku + garis */
+.matching-wrapper {
     position: relative;
+    width: 100%;
+    margin-top: 15px;
+}
+.matching-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px 40px;
-    margin-top: 15px;
-    padding: 6px 0;
+    gap: 12px 36px;
+    position: relative;
+    z-index: 2;
 }
-
 .matching-col {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
-
 .matching-btn {
-    padding: 18px 12px;
+    width: 100%;
+    padding: 18px 10px;
     border-radius: 14px;
     border: 2px solid var(--border);
     background: var(--card-bg);
@@ -329,18 +332,20 @@ main { padding: 20px; }
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    min-height: 70px;
+    min-height: 66px;
     transition: all 0.15s;
-    position: relative;
-    z-index: 2;
     word-break: break-word;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
 }
-.matching-btn:hover:not(:disabled) { border-color: var(--blue); transform: translateY(-1px); }
+.matching-btn:hover:not(:disabled) { border-color: var(--blue); }
 .matching-btn.selected {
     background: var(--blue);
     color: white;
     border-color: var(--blue);
-    transform: scale(1.03);
+    transform: scale(1.02);
     box-shadow: 0 4px 14px #3978f650;
 }
 .matching-btn.matched {
@@ -355,13 +360,11 @@ main { padding: 20px; }
     border-color: var(--red);
     animation: shake 0.35s;
 }
-
 @keyframes shake {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-6px); }
     75% { transform: translateX(6px); }
 }
-
 .matching-svg {
     position: absolute;
     top: 0;
@@ -371,7 +374,6 @@ main { padding: 20px; }
     pointer-events: none;
     z-index: 1;
 }
-
 .matching-line {
     stroke: var(--green);
     stroke-width: 3;
@@ -381,12 +383,8 @@ main { padding: 20px; }
     stroke-dashoffset: 1000;
     animation: drawLine 0.4s ease forwards;
 }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
 
-@keyframes drawLine {
-    to { stroke-dashoffset: 0; }
-}
-
-/* Toast */
 .toast {
     position: fixed;
     bottom: 20px;
@@ -420,9 +418,9 @@ footer {
     .menu { gap: 10px; }
     .menu-item { padding: 18px 10px; }
     .menu-item span { font-size: 26px; }
-    .matching-container { gap: 12px 24px; }
+    .matching-grid { gap: 10px 18px; }
+    .matching-btn { font-size: 13px; padding: 14px 8px; min-height: 60px; }
 }
-
 @media (min-width: 600px) {
     .menu { grid-template-columns: repeat(4, 1fr); }
 }
