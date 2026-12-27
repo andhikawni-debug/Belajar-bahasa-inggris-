@@ -2,7 +2,7 @@
 // GABUNGKAN 10 BATCH = 3000 KATA
 // ==============================
 let vocabulary = [];
-for (let i = 1; i <= 10; i++) {
+for (let i = 1; i <= 11; i++) {
     const batch = window["VOCAB_BATCH_" + i];
     if (Array.isArray(batch)) {
         vocabulary = vocabulary.concat(batch);
