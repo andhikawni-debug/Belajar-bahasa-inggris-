@@ -556,7 +556,7 @@ function showTypingResult() {
 }
 
 // ==============================
-// MATCHING (2 KOLOM KAKU + GARIS)
+// MATCHING — FIX TOTAL (TIDAK ADA GARIS NGAMBANG)
 // ==============================
 function showMatchingMenu() {
     let opts = `<option value="all">Semua kategori</option>`;
@@ -572,6 +572,7 @@ function showMatchingMenu() {
         </div>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Menu</button>`);
 }
+
 function startMatching() {
     const cat = document.getElementById("match-category").value;
     const count = readCountInput("match-count", 3, 10, 5);
@@ -579,11 +580,12 @@ function startMatching() {
     const pool = vocabulary.filter(it => cat === "all" || it[5] === cat).map(it => ({ word: it[0], meaning: it[1] }));
     if (pool.length < count) { showToast("Kata kurang. Maks " + pool.length); return; }
     const sel = shuffle(pool).slice(0, count);
-    matchingLeft = shuffle(sel.map(s => ({ pairId: s.word, text: s.word, matched: false })));
-    matchingRight = shuffle(sel.map(s => ({ pairId: s.word, text: s.meaning, matched: false })));
+    matchingLeft = shuffle(sel.map(s => ({ pairId: s.word, text: s.word, done: false })));
+    matchingRight = shuffle(sel.map(s => ({ pairId: s.word, text: s.meaning, done: false })));
     matchingSelected = null; matchingMatchedCount = 0; matchingAttempts = 0;
     renderMatching();
 }
+
 function renderMatching() {
     if (matchingMatchedCount >= matchingTotalPairs) {
         const acc = matchingAttempts > 0 ? Math.round(matchingTotalPairs / matchingAttempts * 100) : 100;
@@ -601,71 +603,80 @@ function renderMatching() {
             </div>`);
         return;
     }
+
     const lHtml = matchingLeft.map((p, i) => {
-        const sel = matchingSelected && matchingSelected.side === "left" && matchingSelected.pairId === p.pairId;
-        let cls = "matching-btn"; if (p.matched) cls += " matched"; if (sel) cls += " selected";
-        return `<button class="${cls}" data-side="left" data-pair="${escapeAttr(p.pairId)}" data-idx="${i}" onclick="selectMatching('left', ${i})" ${p.matched ? "disabled" : ""}>${escapeHtml(p.text)}</button>`;
+        const picked = matchingSelected && matchingSelected.side === "left" && matchingSelected.pairId === p.pairId;
+        let cls = "match-card";
+        if (p.done) cls += " done";
+        if (picked) cls += " picked";
+        return `<button class="${cls}" data-side="left" data-pair="${escapeAttr(p.pairId)}" data-idx="${i}" onclick="selectMatching('left', ${i})" ${p.done ? "disabled" : ""}>${escapeHtml(p.text)}</button>`;
     }).join("");
+
     const rHtml = matchingRight.map((p, i) => {
-        const sel = matchingSelected && matchingSelected.side === "right" && matchingSelected.pairId === p.pairId;
-        let cls = "matching-btn"; if (p.matched) cls += " matched"; if (sel) cls += " selected";
-        return `<button class="${cls}" data-side="right" data-pair="${escapeAttr(p.pairId)}" data-idx="${i}" onclick="selectMatching('right', ${i})" ${p.matched ? "disabled" : ""}>${escapeHtml(p.text)}</button>`;
+        const picked = matchingSelected && matchingSelected.side === "right" && matchingSelected.pairId === p.pairId;
+        let cls = "match-card";
+        if (p.done) cls += " done";
+        if (picked) cls += " picked";
+        return `<button class="${cls}" data-side="right" data-pair="${escapeAttr(p.pairId)}" data-idx="${i}" onclick="selectMatching('right', ${i})" ${p.done ? "disabled" : ""}>${escapeHtml(p.text)}</button>`;
     }).join("");
+
     setPage("🎮 Matching", "Klik kiri, lalu klik kanan.", `
         <button onclick="showMatchingMenu()" style="margin-bottom:15px;">← Kembali</button>
         <div style="background:var(--card-soft);padding:12px;border-radius:10px;margin-bottom:15px;">
             <p style="font-size:12px;color:var(--muted);">Cocok: ${matchingMatchedCount} / ${matchingTotalPairs}</p>
             <p style="font-size:12px;color:var(--muted);">Percobaan: ${matchingAttempts}</p>
         </div>
-        <div class="matching-wrapper" id="matching-wrapper">
-            <svg class="matching-svg" id="matching-svg"></svg>
-            <div class="matching-grid">
-                <div class="matching-col" id="matching-left">${lHtml}</div>
-                <div class="matching-col" id="matching-right">${rHtml}</div>
-            </div>
+        <div class="match-board" id="match-board">
+            <div class="match-col">${lHtml}</div>
+            <div class="match-col">${rHtml}</div>
         </div>`);
-    setTimeout(drawMatchingLines, 60);
 }
-function drawMatchingLines() {
-    const svg = document.getElementById("matching-svg"), wrap = document.getElementById("matching-wrapper");
-    if (!svg || !wrap) return;
-    const rect = wrap.getBoundingClientRect();
-    svg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
-    svg.innerHTML = "";
-    matchingLeft.forEach(li => {
-        if (!li.matched) return;
-        const ri = matchingRight.find(r => r.pairId === li.pairId);
-        if (!ri || !ri.matched) return;
-        const lb = wrap.querySelector(`button[data-side="left"][data-pair="${CSS.escape(li.pairId)}"]`);
-        const rb = wrap.querySelector(`button[data-side="right"][data-pair="${CSS.escape(ri.pairId)}"]`);
-        if (!lb || !rb) return;
-        const lrect = lb.getBoundingClientRect(), rrect = rb.getBoundingClientRect();
-        const x1 = lrect.right - rect.left, y1 = lrect.top + lrect.height / 2 - rect.top;
-        const x2 = rrect.left - rect.left, y2 = rrect.top + rrect.height / 2 - rect.top;
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        const midX = (x1 + x2) / 2;
-        path.setAttribute("d", `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`);
-        path.setAttribute("class", "matching-line");
-        svg.appendChild(path);
-    });
-}
+
 function selectMatching(side, idx) {
     const item = side === "left" ? matchingLeft[idx] : matchingRight[idx];
-    if (!item || item.matched) return;
-    if (!matchingSelected) { matchingSelected = { side, idx, pairId: item.pairId }; renderMatching(); return; }
-    if (matchingSelected.side === side && matchingSelected.idx === idx) { matchingSelected = null; renderMatching(); return; }
-    if (matchingSelected.side === side) { matchingSelected = { side, idx, pairId: item.pairId }; renderMatching(); return; }
-    const first = matchingSelected.side === "left" ? matchingLeft[matchingSelected.idx] : matchingRight[matchingSelected.idx];
+    if (!item || item.done) return;
+
+    if (!matchingSelected) {
+        matchingSelected = { side, idx, pairId: item.pairId };
+        renderMatching();
+        return;
+    }
+
+    if (matchingSelected.side === side && matchingSelected.idx === idx) {
+        matchingSelected = null;
+        renderMatching();
+        return;
+    }
+
+    if (matchingSelected.side === side) {
+        matchingSelected = { side, idx, pairId: item.pairId };
+        renderMatching();
+        return;
+    }
+
+    const first = matchingSelected.side === "left"
+        ? matchingLeft[matchingSelected.idx]
+        : matchingRight[matchingSelected.idx];
+
     matchingAttempts++;
+
     if (first.pairId === item.pairId) {
-        first.matched = true; item.matched = true;
-        matchingMatchedCount++; matchingSelected = null;
-        playSuccessSound(); updateSRS(first.pairId, true); renderMatching();
+        first.done = true;
+        item.done = true;
+        matchingMatchedCount++;
+        matchingSelected = null;
+        playSuccessSound();
+        updateSRS(first.pairId, true);
+        renderMatching();
     } else {
         const fb = document.querySelector(`button[data-side="${matchingSelected.side}"][data-idx="${matchingSelected.idx}"]`);
         const sb = document.querySelector(`button[data-side="${side}"][data-idx="${idx}"]`);
-        if (fb) fb.classList.add("wrong"); if (sb) sb.classList.add("wrong");
-        setTimeout(() => { matchingSelected = null; renderMatching(); }, 400);
+        if (fb) fb.classList.add("bad");
+        if (sb) sb.classList.add("bad");
+        setTimeout(() => {
+            matchingSelected = null;
+            renderMatching();
+        }, 400);
         showToast("❌ Belum cocok!");
     }
 }
