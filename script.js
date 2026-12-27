@@ -1,12 +1,33 @@
 // ==============================
-// CEK DATA
+// GABUNGKAN 10 BATCH = 3000 KATA
 // ==============================
-if (typeof vocabulary === "undefined" || typeof categories === "undefined") {
+let vocabulary = [];
+for (let i = 1; i <= 10; i++) {
+    const batch = window["VOCAB_BATCH_" + i];
+    if (Array.isArray(batch)) {
+        vocabulary = vocabulary.concat(batch);
+    }
+}
+
+const categories = {
+    "Basic English":"Kosakata dasar bahasa Inggris.",
+    "Daily Life":"Kosakata aktivitas sehari-hari.",
+    "People & Family":"Kosakata orang dan keluarga.",
+    "Food & Health":"Kosakata makanan dan kesehatan.",
+    "Education":"Kosakata pendidikan.",
+    "Economics":"Kosakata ekonomi.",
+    "Business":"Kosakata bisnis.",
+    "Finance & Investing":"Kosakata keuangan dan investasi.",
+    "Travel & Places":"Kosakata perjalanan dan tempat.",
+    "General":"Kata kerja & sifat umum."
+};
+
+if (vocabulary.length === 0) {
     document.addEventListener("DOMContentLoaded", () => {
         const el = document.getElementById("app-status");
-        if (el) el.textContent = "⚠️ Gagal memuat vocabulary.js.";
+        if (el) el.textContent = "⚠️ Gagal memuat data batch.";
     });
-    throw new Error("vocabulary.js tidak termuat.");
+    throw new Error("Data batch tidak termuat.");
 }
 
 // ==============================
@@ -329,6 +350,8 @@ function updateProgress() {
     const s = document.getElementById("streak-count"), h = document.getElementById("today-count");
     if (s) s.textContent = streakData.streak;
     if (h) h.textContent = dailyStats.date === getTodayString() ? dailyStats.count : 0;
+    const info = document.getElementById("total-vocab-info");
+    if (info) info.textContent = total;
 }
 function showProgress() {
     const total = vocabulary.length;
@@ -381,6 +404,33 @@ function isWordDueForReview(w) {
 }
 
 // ==============================
+// PENGATURAN JUMLAH SOAL (SLIDER + INPUT)
+// ==============================
+function countPickerHTML(inputId, sliderId, total, currentValue, maxLimit) {
+    const max = Math.min(maxLimit, total);
+    const val = Math.min(currentValue, max);
+    return `
+        <div class="count-box">
+            <div><div class="num" id="${inputId}-display">${val}</div><div class="label">soal acak</div></div>
+            <div style="font-size:11px;color:var(--muted);text-align:right;">Geser ke kanan<br>untuk menambah soal</div>
+        </div>
+        <input type="range" id="${sliderId}" class="range-slider" min="1" max="${max}" value="${val}"
+            oninput="document.getElementById('${inputId}').value=this.value;document.getElementById('${inputId}-display').textContent=this.value;">
+        <div class="slider-info"><span>1</span><span>${max}</span></div>
+        <div class="count-box">
+            <div class="label">Jumlah custom</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <input id="${inputId}" class="number-input" type="number" min="1" max="${max}" value="${val}"
+                    style="width:100px;text-align:center;font-weight:700;"
+                    oninput="if(this.value>${max})this.value=${max};if(this.value<1)this.value=1;document.getElementById('${sliderId}').value=this.value;document.getElementById('${inputId}-display').textContent=this.value;">
+                <span style="font-size:12px;color:var(--muted);">/ ${max}</span>
+            </div>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:14px;">Tersedia: ${total} kata • Maksimal: ${max}</p>
+    `;
+}
+
+// ==============================
 // WORD QUIZ
 // ==============================
 function showQuizMenu() {
@@ -394,8 +444,8 @@ function showQuizMenu() {
             <select id="quiz-direction" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">
                 <option value="mixed">Campuran</option><option value="en-id">Inggris → Indonesia</option><option value="id-en">Indonesia → Inggris</option>
             </select>
-            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah soal (ketik)</label>
-            <input id="quiz-count" class="number-input" type="number" min="1" max="200" value="10">
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah soal</label>
+            ${countPickerHTML("quiz-count", "quiz-count-slider", vocabulary.length, 10, vocabulary.length)}
             <button onclick="startQuiz()" style="width:100%;padding:14px;margin-top:16px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Kuis</button>
         </div>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Kembali ke Menu</button>`);
@@ -403,7 +453,7 @@ function showQuizMenu() {
 function startQuiz() {
     const cat = document.getElementById("quiz-category").value;
     quizDirection = document.getElementById("quiz-direction").value;
-    const count = readCountInput("quiz-count", 1, 200, 10);
+    const count = readCountInput("quiz-count", 1, vocabulary.length, 10);
     quizPool = vocabulary.filter(it => cat === "all" || it[5] === cat).map(it => ({ word: it[0], meaning: it[1], category: it[5] }));
     if (quizPool.length < 4) { showToast("Butuh minimal 4 kata."); return; }
     const total = Math.min(count, quizPool.length);
@@ -485,8 +535,8 @@ function showTypingMenu() {
             <select id="typing-direction" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">
                 <option value="mixed">Campuran</option><option value="en-id">Inggris → Indonesia</option><option value="id-en">Indonesia → Inggris</option>
             </select>
-            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah soal (ketik)</label>
-            <input id="typing-count" class="number-input" type="number" min="1" max="200" value="10">
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah soal</label>
+            ${countPickerHTML("typing-count", "typing-count-slider", vocabulary.length, 10, vocabulary.length)}
             <button onclick="startTyping()" style="width:100%;padding:14px;margin-top:16px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai</button>
         </div>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Menu</button>`);
@@ -494,7 +544,7 @@ function showTypingMenu() {
 function startTyping() {
     const cat = document.getElementById("typing-category").value;
     const dir = document.getElementById("typing-direction").value;
-    const count = readCountInput("typing-count", 1, 200, 10);
+    const count = readCountInput("typing-count", 1, vocabulary.length, 10);
     const pool = vocabulary.filter(it => cat === "all" || it[5] === cat).map(it => ({ word: it[0], meaning: it[1], category: it[5] }));
     if (!pool.length) { showToast("Tidak ada kata."); return; }
     const total = Math.min(count, pool.length);
@@ -556,26 +606,27 @@ function showTypingResult() {
 }
 
 // ==============================
-// MATCHING — FIX TOTAL (2 KOLOM KAKU)
+// MATCHING (MAX 15)
 // ==============================
 function showMatchingMenu() {
     let opts = `<option value="all">Semua kategori</option>`;
     Object.keys(categories).forEach(c => opts += `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`);
+    const MAX = 15;
     setPage("🎮 Matching Game", "Cocokkan kata kiri dengan arti kanan.", `
         <div style="background:var(--card-soft);padding:18px;border-radius:14px;">
             <label style="display:block;margin-bottom:6px;font-weight:600;">Kategori</label>
             <select id="match-category" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">${opts}</select>
-            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah pasangan (ketik)</label>
-            <input id="match-count" class="number-input" type="number" min="3" max="10" value="5">
-            <p style="font-size:11px;color:var(--muted);margin-top:4px;">3–10 pasang.</p>
-            <button onclick="startMatching()" style="width:100%;padding:14px;margin-top:16px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai</button>
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah pasangan</label>
+            ${countPickerHTML("match-count", "match-count-slider", Math.min(vocabulary.length, MAX), 5, MAX)}
+            <p style="font-size:11px;color:var(--muted);margin-bottom:14px;">Maksimal 15 pasang.</p>
+            <button onclick="startMatching()" style="width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai</button>
         </div>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Menu</button>`);
 }
-
 function startMatching() {
     const cat = document.getElementById("match-category").value;
-    const count = readCountInput("match-count", 3, 10, 5);
+    const MAX = 15;
+    const count = readCountInput("match-count", 3, MAX, 5);
     matchingTotalPairs = count;
     const pool = vocabulary.filter(it => cat === "all" || it[5] === cat).map(it => ({ word: it[0], meaning: it[1] }));
     if (pool.length < count) { showToast("Kata kurang. Maks " + pool.length); return; }
@@ -585,7 +636,6 @@ function startMatching() {
     matchingSelected = null; matchingMatchedCount = 0; matchingAttempts = 0;
     renderMatching();
 }
-
 function renderMatching() {
     if (matchingMatchedCount >= matchingTotalPairs) {
         const acc = matchingAttempts > 0 ? Math.round(matchingTotalPairs / matchingAttempts * 100) : 100;
@@ -603,23 +653,16 @@ function renderMatching() {
             </div>`);
         return;
     }
-
     const lHtml = matchingLeft.map((p, i) => {
         const picked = matchingSelected && matchingSelected.side === "left" && matchingSelected.pairId === p.pairId;
-        let cls = "match-card";
-        if (p.done) cls += " done";
-        if (picked) cls += " picked";
+        let cls = "match-card"; if (p.done) cls += " done"; if (picked) cls += " picked";
         return `<button class="${cls}" data-side="left" data-pair="${escapeAttr(p.pairId)}" data-idx="${i}" onclick="selectMatching('left', ${i})" ${p.done ? "disabled" : ""}>${escapeHtml(p.text)}</button>`;
     }).join("");
-
     const rHtml = matchingRight.map((p, i) => {
         const picked = matchingSelected && matchingSelected.side === "right" && matchingSelected.pairId === p.pairId;
-        let cls = "match-card";
-        if (p.done) cls += " done";
-        if (picked) cls += " picked";
+        let cls = "match-card"; if (p.done) cls += " done"; if (picked) cls += " picked";
         return `<button class="${cls}" data-side="right" data-pair="${escapeAttr(p.pairId)}" data-idx="${i}" onclick="selectMatching('right', ${i})" ${p.done ? "disabled" : ""}>${escapeHtml(p.text)}</button>`;
     }).join("");
-
     setPage("🎮 Matching", "Klik kiri, lalu klik kanan.", `
         <button onclick="showMatchingMenu()" style="margin-bottom:15px;">← Kembali</button>
         <div style="background:var(--card-soft);padding:12px;border-radius:10px;margin-bottom:15px;">
@@ -631,52 +674,22 @@ function renderMatching() {
             <div class="match-col">${rHtml}</div>
         </div>`);
 }
-
 function selectMatching(side, idx) {
     const item = side === "left" ? matchingLeft[idx] : matchingRight[idx];
     if (!item || item.done) return;
-
-    if (!matchingSelected) {
-        matchingSelected = { side, idx, pairId: item.pairId };
-        renderMatching();
-        return;
-    }
-
-    if (matchingSelected.side === side && matchingSelected.idx === idx) {
-        matchingSelected = null;
-        renderMatching();
-        return;
-    }
-
-    if (matchingSelected.side === side) {
-        matchingSelected = { side, idx, pairId: item.pairId };
-        renderMatching();
-        return;
-    }
-
-    const first = matchingSelected.side === "left"
-        ? matchingLeft[matchingSelected.idx]
-        : matchingRight[matchingSelected.idx];
-
+    if (!matchingSelected) { matchingSelected = { side, idx, pairId: item.pairId }; renderMatching(); return; }
+    if (matchingSelected.side === side && matchingSelected.idx === idx) { matchingSelected = null; renderMatching(); return; }
+    if (matchingSelected.side === side) { matchingSelected = { side, idx, pairId: item.pairId }; renderMatching(); return; }
+    const first = matchingSelected.side === "left" ? matchingLeft[matchingSelected.idx] : matchingRight[matchingSelected.idx];
     matchingAttempts++;
-
     if (first.pairId === item.pairId) {
-        first.done = true;
-        item.done = true;
-        matchingMatchedCount++;
-        matchingSelected = null;
-        playSuccessSound();
-        updateSRS(first.pairId, true);
-        renderMatching();
+        first.done = true; item.done = true; matchingMatchedCount++;
+        matchingSelected = null; playSuccessSound(); updateSRS(first.pairId, true); renderMatching();
     } else {
         const fb = document.querySelector(`button[data-side="${matchingSelected.side}"][data-idx="${matchingSelected.idx}"]`);
         const sb = document.querySelector(`button[data-side="${side}"][data-idx="${idx}"]`);
-        if (fb) fb.classList.add("bad");
-        if (sb) sb.classList.add("bad");
-        setTimeout(() => {
-            matchingSelected = null;
-            renderMatching();
-        }, 400);
+        if (fb) fb.classList.add("bad"); if (sb) sb.classList.add("bad");
+        setTimeout(() => { matchingSelected = null; renderMatching(); }, 400);
         showToast("❌ Belum cocok!");
     }
 }
@@ -691,15 +704,15 @@ function showFlashcardMenu() {
         <div style="background:var(--card-soft);padding:18px;border-radius:14px;">
             <label style="display:block;margin-bottom:6px;font-weight:600;">Kategori</label>
             <select id="fc-category" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">${opts}</select>
-            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah kartu (ketik)</label>
-            <input id="fc-count" class="number-input" type="number" min="1" max="200" value="10">
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah kartu</label>
+            ${countPickerHTML("fc-count", "fc-count-slider", vocabulary.length, 10, vocabulary.length)}
             <button onclick="startFlashcard()" style="width:100%;padding:14px;margin-top:16px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai</button>
         </div>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Menu</button>`);
 }
 function startFlashcard() {
     const cat = document.getElementById("fc-category").value;
-    const count = readCountInput("fc-count", 1, 200, 10);
+    const count = readCountInput("fc-count", 1, vocabulary.length, 10);
     const pool = vocabulary.filter(it => cat === "all" || it[5] === cat).map(it => ({
         word: it[0], meaning: it[1], pronunciation: it[2], example: it[3], translation: it[4], category: it[5]
     }));
@@ -763,8 +776,8 @@ function showListeningMenu() {
         <div style="background:var(--card-soft);padding:18px;border-radius:14px;">
             <label style="display:block;margin-bottom:6px;font-weight:600;">Kategori</label>
             <select id="lst-category" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;background:var(--card-bg);color:var(--dark);">${opts}</select>
-            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah soal (ketik)</label>
-            <input id="lst-count" class="number-input" type="number" min="1" max="200" value="10">
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Jumlah soal</label>
+            ${countPickerHTML("lst-count", "lst-count-slider", vocabulary.length, 10, vocabulary.length)}
             <button onclick="startListening()" style="width:100%;padding:14px;margin-top:16px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai</button>
         </div>
         <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Menu</button>`);
@@ -772,7 +785,7 @@ function showListeningMenu() {
 function startListening() {
     if (!("speechSynthesis" in window)) { showToast("Audio tidak didukung."); return; }
     const cat = document.getElementById("lst-category").value;
-    const count = readCountInput("lst-count", 1, 200, 10);
+    const count = readCountInput("lst-count", 1, vocabulary.length, 10);
     const pool = vocabulary.filter(it => cat === "all" || it[5] === cat).map(it => ({ word: it[0], meaning: it[1] }));
     if (pool.length < 4) { showToast("Butuh minimal 4 kata."); return; }
     const total = Math.min(count, pool.length);
@@ -873,10 +886,8 @@ function startReviewQuiz() {
     quizPool = due; quizQuestions = [];
     const sh = shuffle(due); const total = Math.min(sh.length, 20);
     for (let i = 0; i < total; i++) {
-        const c = sh[i];
-        const en2id = Math.random() < 0.5;
-        const qT = en2id ? c.word : c.meaning;
-        const cA = en2id ? c.meaning : c.word;
+        const c = sh[i]; const en2id = Math.random() < 0.5;
+        const qT = en2id ? c.word : c.meaning; const cA = en2id ? c.meaning : c.word;
         const ds = shuffle(due.filter(w => w.word !== c.word)).slice(0, 3);
         if (ds.length < 3) continue;
         quizQuestions.push({ question: qT, correctAnswer: cA, options: shuffle([cA, ...ds.map(d => en2id ? d.meaning : d.word)]), isEnToId: en2id, correctWord: c.word });
