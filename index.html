@@ -4,12 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#3978f6">
-
     <title>English Master</title>
-
-    <link rel="stylesheet" href="./style.css?v=20">
+    <link rel="stylesheet" href="./style.css?v=22">
 </head>
-
 <body>
 
     <header class="header">
@@ -18,32 +15,22 @@
             <p>Belajar Bahasa Inggris dari Nol</p>
         </div>
         <div style="display:flex;gap:10px;align-items:center;">
-            <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()" aria-label="Ganti tema">🌙</button>
-            <span style="font-size:32px;" aria-hidden="true">🌍</span>
+            <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">🌙</button>
+            <span style="font-size:32px;">🌍</span>
         </div>
     </header>
 
     <main>
-
         <section class="welcome">
             <h2>Selamat Datang! 👋</h2>
-            <p>
-                Mulai perjalanan belajar bahasa Inggris.
-                Belajar sedikit demi sedikit setiap hari.
-            </p>
+            <p>Mulai perjalanan belajar bahasa Inggris. Belajar sedikit demi sedikit setiap hari.</p>
         </section>
 
         <section class="daily-progress">
             <h2>📊 Progress Belajar</h2>
-
             <p id="progress-text">0 kata dipelajari</p>
-
-            <div class="progress-bar">
-                <div id="progress-fill"></div>
-            </div>
-
-            <p>Target awal: 1.000 kosakata</p>
-
+            <div class="progress-bar"><div id="progress-fill"></div></div>
+            <p>Target: <span id="total-vocab-info">0</span> kosakata</p>
             <div class="streak-info">
                 <span>🔥 Streak: <strong id="streak-count">0</strong> hari</span>
                 <span>📅 Hari ini: <strong id="today-count">0</strong> kata</span>
@@ -52,100 +39,63 @@
 
         <section class="learning-menu">
             <h2>Menu Belajar</h2>
-
             <div class="menu">
-
-                <button class="menu-item" onclick="openPage('vocabulary')" aria-label="Buka Vocabulary">
-                    <span aria-hidden="true">📚</span>
-                    <h3>Vocabulary</h3>
-                    <p>Belajar kosakata</p>
+                <button class="menu-item" onclick="openPage('vocabulary')">
+                    <span>📚</span><h3>Vocabulary</h3><p>Belajar kosakata</p>
                 </button>
-
-                <button class="menu-item" onclick="openPage('flashcard')" aria-label="Buka Flashcard">
-                    <span aria-hidden="true">🃏</span>
-                    <h3>Flashcard</h3>
-                    <p>Kartu balik cepat</p>
+                <button class="menu-item" onclick="openPage('flashcard')">
+                    <span>🃏</span><h3>Flashcard</h3><p>Kartu balik</p>
                 </button>
-
-                <button class="menu-item" onclick="openPage('quiz')" aria-label="Buka Word Quiz">
-                    <span aria-hidden="true">🧩</span>
-                    <h3>Word Quiz</h3>
-                    <p>Uji kemampuan kata</p>
+                <button class="menu-item" onclick="openPage('quiz')">
+                    <span>🧩</span><h3>Word Quiz</h3><p>Uji kata</p>
                 </button>
-
-                <button class="menu-item" onclick="openPage('typing')" aria-label="Buka Typing Quiz">
-                    <span aria-hidden="true">✍️</span>
-                    <h3>Typing Quiz</h3>
-                    <p>Ketik jawaban</p>
+                <button class="menu-item" onclick="openPage('typing')">
+                    <span>✍️</span><h3>Typing Quiz</h3><p>Ketik jawaban</p>
                 </button>
-
-                <button class="menu-item" onclick="openPage('matching')" aria-label="Buka Matching Game">
-                    <span aria-hidden="true">🎮</span>
-                    <h3>Matching</h3>
-                    <p>Cocokkan kata</p>
+                <button class="menu-item" onclick="openPage('matching')">
+                    <span>🎮</span><h3>Matching</h3><p>Cocokkan kata</p>
                 </button>
-
-                <button class="menu-item" onclick="openPage('listening')" aria-label="Buka Listening">
-                    <span aria-hidden="true">🎧</span>
-                    <h3>Listening</h3>
-                    <p>Latihan mendengarkan</p>
+                <button class="menu-item" onclick="openPage('listening')">
+                    <span>🎧</span><h3>Listening</h3><p>Latihan dengar</p>
                 </button>
-
-                <button class="menu-item" onclick="openPage('review')" aria-label="Buka Review">
-                    <span aria-hidden="true">🔁</span>
-                    <h3>Review</h3>
-                    <p>Ulangi kata lemah</p>
+                <button class="menu-item" onclick="openPage('review')">
+                    <span>🔁</span><h3>Review</h3><p>Ulangi kata lemah</p>
                 </button>
-
-                <button class="menu-item" onclick="openPage('grammar')" aria-label="Buka Grammar">
-                    <span aria-hidden="true">📝</span>
-                    <h3>Grammar</h3>
-                    <p>Belajar tata bahasa</p>
+                <button class="menu-item" onclick="openPage('grammar')">
+                    <span>📝</span><h3>Grammar</h3><p>Tata bahasa</p>
                 </button>
-
-                <button class="menu-item" onclick="openPage('progress')" aria-label="Buka Progress">
-                    <span aria-hidden="true">📊</span>
-                    <h3>Progress</h3>
-                    <p>Lihat perkembangan</p>
+                <button class="menu-item" onclick="openPage('progress')">
+                    <span>📊</span><h3>Progress</h3><p>Lihat perkembangan</p>
                 </button>
-
             </div>
         </section>
 
         <section id="learning-page" hidden>
-
-            <button type="button" class="btn-back" onclick="goHome()" aria-label="Kembali ke menu utama">
-                ← Kembali ke Menu
-            </button>
-
+            <button type="button" class="btn-back" onclick="goHome()">← Kembali ke Menu</button>
             <h2 id="page-title">Vocabulary</h2>
-
             <p id="page-description"></p>
-
             <div id="page-content"></div>
-
         </section>
 
         <p id="app-status" style="text-align:center;margin-top:15px;font-size:12px;color:#8993a7;">
             Aplikasi siap digunakan.
         </p>
-
     </main>
 
-    <footer>
-        English Master © 2026
-    </footer>
+    <footer>English Master © 2026</footer>
+    <div id="toast" class="toast"></div>
+    <noscript><p style="text-align:center;padding:20px;background:#fde0e0;color:#c0392b;">JavaScript nonaktif.</p></noscript>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-    <noscript>
-        <p style="text-align:center;padding:20px;background:#fde0e0;color:#c0392b;border-radius:10px;margin:20px;">
-            JavaScript dinonaktifkan. Aktifkan JavaScript di browser untuk menggunakan aplikasi ini.
-        </p>
-    </noscript>
-
-    <script src="./vocabulary.js?v=6" defer></script>
-    <script src="./script.js?v=20" defer></script>
-
+    <script src="./vocab-1.js?v=1" defer></script>
+    <script src="./vocab-2.js?v=1" defer></script>
+    <script src="./vocab-3.js?v=1" defer></script>
+    <script src="./vocab-4.js?v=1" defer></script>
+    <script src="./vocab-5.js?v=1" defer></script>
+    <script src="./vocab-6.js?v=1" defer></script>
+    <script src="./vocab-7.js?v=1" defer></script>
+    <script src="./vocab-8.js?v=1" defer></script>
+    <script src="./vocab-9.js?v=1" defer></script>
+    <script src="./vocab-10.js?v=1" defer></script>
+    <script src="./script.js?v=22" defer></script>
 </body>
 </html>
