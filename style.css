@@ -192,7 +192,6 @@ main { padding: 20px; }
 }
 .number-input:focus { outline: none; border-color: var(--blue); }
 
-/* Flashcard */
 .flashcard {
     background: linear-gradient(135deg, var(--blue), var(--purple));
     color: white;
@@ -224,7 +223,6 @@ main { padding: 20px; }
 .fc-wrong { background: #fde0e0; color: #c0392b; }
 .fc-right { background: var(--green); color: white; }
 
-/* Statistik */
 .stat-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -246,7 +244,6 @@ main { padding: 20px; }
 .stat-card:nth-child(3) { background: #d1fae5; color: #202b45; }
 .stat-card:nth-child(4) { background: #ede9fe; color: #202b45; }
 
-/* Review */
 .review-item {
     display: flex;
     justify-content: space-between;
@@ -273,7 +270,6 @@ main { padding: 20px; }
 .box-badge.box-4 { background: #d1fae5; color: #065f46; }
 .box-badge.box-5 { background: #c8f0d8; color: #14532d; }
 
-/* Typing */
 .typing-input {
     width: 100%;
     padding: 16px;
@@ -290,7 +286,6 @@ main { padding: 20px; }
 .typing-input.correct { border-color: var(--green); background: #f0fdf4; color: #202b45; }
 .typing-input.wrong { border-color: var(--red); background: #fef2f2; color: #202b45; }
 
-/* Grammar */
 .grammar-card {
     background: var(--card-soft);
     padding: 16px;
@@ -310,7 +305,7 @@ main { padding: 20px; }
 .grammar-card .example-id { font-size: 12px; color: var(--muted); margin-top: 4px; font-style: italic; }
 
 /* ==============================
-   MATCHING — FIX TOTAL (2 KOLOM KAKU)
+   MATCHING — FIX TOTAL 2 KOLOM
    ============================== */
 .match-board {
     display: grid !important;
@@ -380,7 +375,6 @@ main { padding: 20px; }
     75% { transform: translateX(6px); }
 }
 
-/* Toast */
 .toast {
     position: fixed;
     bottom: 20px;
