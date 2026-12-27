@@ -882,288 +882,62 @@ function showReviewPage() {
         <div><div class="review-word">${escapeHtml(it.word)}</div><div class="review-meta">${escapeHtml(it.meaning)}</div></div>
         <span class="box-badge box-${it.srs.box}">Box ${it.srs.box}</span></div>`).join("");
     setPage("🔁 Review", `${due.length} kata perlu diulang.`, `
-        <div style="background:#fef3c7;padding:14px;border-radius:12px;margin-bottom:15px
-        ;">
-            <h3 style="margin-bottom:8px;">Kata yang perlu diulang</h3>
-            <p style="font-size:13px;color:#92400e;">Jawab kartu satu per satu untuk memperkuat ingatan.</p>
-        </div>
-        <div style="display:grid;gap:10px;">
-            ${list}
-        </div>
-        <button onclick="startReview()" style="width:100%;padding:15px;margin-top:18px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">
-            🚀 Mulai Review
-        </button>
-        <button onclick="goHome()" style="width:100%;padding:13px;margin-top:10px;">
-            ← Kembali ke Menu
-        </button>
-    `);
+        <div style="background:#fef3c7;padding:14px;border-radius:12px;margin-bottom:15px;font-size:13px;color:#92400e;"><strong>${due.length} kata</strong> perlu diulang.</div>
+        <div style="margin-bottom:15px;">${list}</div>
+        <button onclick="startReviewQuiz()" style="width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">🚀 Mulai Review (${due.length})</button>
+        <button onclick="goHome()" style="width:100%;padding:13px;margin-top:15px;">← Menu</button>`);
 }
-
-// ==============================
-// REVIEW / SRS
-// ==============================
-let reviewPool = [];
-let reviewIndex = 0;
-let reviewRevealed = false;
-
-function startReview() {
-    reviewPool = shuffle(
-        vocabulary
-            .filter(it => isWordDueForReview(it[0]))
-            .map(it => ({
-                word: it[0],
-                meaning: it[1],
-                pronunciation: it[2],
-                example: it[3],
-                translation: it[4]
-            }))
-    );
-
-    if (!reviewPool.length) {
-        showToast("Tidak ada kata untuk diulang.");
-        showReviewPage();
-        return;
+function startReviewQuiz() {
+    const due = vocabulary.filter(it => isWordDueForReview(it[0])).map(it => ({ word: it[0], meaning: it[1], category: it[5] }));
+    if (due.length < 4) { showToast("Butuh minimal 4 kata."); return; }
+    quizPool = due; quizQuestions = [];
+    const sh = shuffle(due); const total = Math.min(sh.length, 20);
+    for (let i = 0; i < total; i++) {
+        const c = sh[i]; const en2id = Math.random() < 0.5;
+        const qT = en2id ? c.word : c.meaning; const cA = en2id ? c.meaning : c.word;
+        const ds = shuffle(due.filter(w => w.word !== c.word)).slice(0, 3);
+        if (ds.length < 3) continue;
+        quizQuestions.push({ question: qT, correctAnswer: cA, options: shuffle([cA, ...ds.map(d => en2id ? d.meaning : d.word)]), isEnToId: en2id, correctWord: c.word });
     }
-
-    reviewIndex = 0;
-    reviewRevealed = false;
-    renderReview();
-}
-
-function renderReview() {
-    if (reviewIndex >= reviewPool.length) {
-        setPage("🎉 Review Selesai", "Semua kartu sudah diperiksa.", `
-            <div style="background:var(--card-soft);padding:25px;border-radius:16px;text-align:center;">
-                <h1 style="font-size:48px;">🏆</h1>
-                <h2 style="margin-top:10px;">Review selesai!</h2>
-                <p style="margin-top:10px;">${reviewPool.length} kata sudah diulang.</p>
-            </div>
-            <button onclick="showReviewPage()" style="width:100%;padding:14px;margin-top:15px;">
-                🔁 Kembali ke Review
-            </button>
-            <button onclick="goHome()" style="width:100%;padding:14px;margin-top:10px;">
-                🏠 Menu Utama
-            </button>
-        `);
-        return;
-    }
-
-    const item = reviewPool[reviewIndex];
-
-    setPage("🔁 Review", "Ulangi kata agar lebih mudah diingat.", `
-        <button onclick="showReviewPage()" style="margin-bottom:15px;">← Kembali</button>
-
-        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
-            Kartu ${reviewIndex + 1} / ${reviewPool.length}
-        </p>
-
-        <div class="flashcard ${reviewRevealed ? "revealed" : ""}"
-             onclick="revealReview()">
-
-            ${reviewRevealed ? `
-                <div class="fc-label">ARTI</div>
-                <div class="fc-word">${escapeHtml(item.meaning)}</div>
-                <div class="fc-sub">${escapeHtml(item.pronunciation)}</div>
-                <div class="fc-sub" style="margin-top:12px;font-size:13px;">
-                    ${escapeHtml(item.example)}
-                </div>
-                <div class="fc-sub" style="margin-top:6px;font-size:12px;">
-                    ${escapeHtml(item.translation)}
-                </div>
-            ` : `
-                <div class="fc-label">INGAT ARTINYA?</div>
-                <div class="fc-word">${escapeHtml(item.word)}</div>
-                <div class="fc-sub">Pikirkan artinya sebelum membuka kartu.</div>
-            `}
-        </div>
-
-        ${reviewRevealed ? `
-            <div class="flashcard-actions">
-                <button class="fc-wrong" onclick="answerReview(false)">
-                    ✗ Belum Tahu
-                </button>
-                <button class="fc-right" onclick="answerReview(true)">
-                    ✓ Sudah Tahu
-                </button>
-            </div>
-        ` : `
-            <button onclick="revealReview()" style="width:100%;padding:14px;margin-top:15px;background:var(--blue);color:white;border:0;border-radius:12px;font-weight:600;">
-                👁 Lihat Arti
-            </button>
-        `}
-    `);
-}
-
-function revealReview() {
-    if (reviewRevealed) return;
-    reviewRevealed = true;
-    renderReview();
-}
-
-function answerReview(correct) {
-    const item = reviewPool[reviewIndex];
-
-    updateSRS(item.word, correct);
-    incrementDailyCount();
-
-    if (correct) playSuccessSound();
-
-    reviewIndex++;
-    reviewRevealed = false;
-    renderReview();
+    if (!quizQuestions.length) { showToast("Tidak cukup kata."); return; }
+    quizIndex = 0; quizScore = 0; quizAnswered = false; renderQuiz();
 }
 
 // ==============================
 // GRAMMAR
 // ==============================
+const grammarLessons = [
+    { title: "Verb 'to be'", desc: "Kata kerja penghubung.", rules: ["I → am", "He/She/It → is", "You/We/They → are"],
+      examples: [{ en: "I am a student.", id: "Saya seorang murid." }, { en: "She is my sister.", id: "Dia saudara perempuanku." }] },
+    { title: "Simple Present", desc: "Kebiasaan & fakta umum.", rules: ["I/You/We/They + verb", "He/She/It + verb + s/es"],
+      examples: [{ en: "I eat breakfast every morning.", id: "Saya makan sarapan setiap pagi." }, { en: "She works in a bank.", id: "Dia bekerja di bank." }] },
+    { title: "Present Continuous", desc: "Sedang berlangsung sekarang.", rules: ["Subject + am/is/are + verb-ing"],
+      examples: [{ en: "I am reading a book.", id: "Saya sedang membaca buku." }, { en: "They are playing football.", id: "Mereka sedang bermain sepak bola." }] },
+    { title: "Simple Past", desc: "Kejadian selesai di masa lalu.", rules: ["Subject + verb-2", "Verb beraturan + ed", "Verb tak beraturan berubah sendiri"],
+      examples: [{ en: "I worked yesterday.", id: "Saya bekerja kemarin." }, { en: "She went to school.", id: "Dia pergi ke sekolah." }] },
+    { title: "Articles (a/an/the)", desc: "Kata sandang sebelum kata benda.", rules: ["a → sebelum konsonan", "an → sebelum vokal", "the → benda spesifik"],
+      examples: [{ en: "I have a cat.", id: "Saya punya kucing." }, { en: "She ate an egg.", id: "Dia makan sebutir telur." }] },
+    { title: "Plural Nouns", desc: "Kata benda jamak.", rules: ["+ s (book → books)", "s/x/ch/sh → + es (box → boxes)", "konsonan+y → ies (city → cities)"],
+      examples: [{ en: "I have two books.", id: "Saya punya dua buku." }, { en: "There are many children.", id: "Ada banyak anak." }] },
+    { title: "Pronouns", desc: "Kata ganti.", rules: ["Subject: I, you, he, she, it, we, they", "Object: me, you, him, her, it, us, them", "Possessive: my, your, his, her, its, our, their"],
+      examples: [{ en: "She gave me her book.", id: "Dia memberiku bukunya." }, { en: "This pen is mine.", id: "Pulpen ini milikku." }] },
+    { title: "Prepositions (in/on/at)", desc: "Kata depan tempat.", rules: ["in → di dalam / area besar", "on → di atas permukaan", "at → di titik spesifik"],
+      examples: [{ en: "The cat is in the box.", id: "Kucing ada di kotak." }, { en: "My book is on the table.", id: "Buku saya di meja." }, { en: "I am at home.", id: "Saya di rumah." }] }
+];
 function showGrammarPage() {
-    const grammar = [
-        {
-            name: "Noun",
-            meaning: "Kata benda",
-            description: "Nama orang, tempat, benda, atau sesuatu.",
-            examples: [
-                ["Book", "Buku"],
-                ["Money", "Uang"],
-                ["Company", "Perusahaan"]
-            ]
-        },
-        {
-            name: "Pronoun",
-            meaning: "Kata ganti",
-            description: "Kata yang menggantikan nama orang atau benda.",
-            examples: [
-                ["I", "Saya"],
-                ["You", "Kamu"],
-                ["They", "Mereka"]
-            ]
-        },
-        {
-            name: "Verb",
-            meaning: "Kata kerja",
-            description: "Kata yang menunjukkan tindakan atau keadaan.",
-            examples: [
-                ["Read", "Membaca"],
-                ["Buy", "Membeli"],
-                ["Learn", "Belajar"]
-            ]
-        },
-        {
-            name: "Adjective",
-            meaning: "Kata sifat",
-            description: "Kata yang menjelaskan sifat suatu benda atau orang.",
-            examples: [
-                ["Good", "Bagus"],
-                ["Big", "Besar"],
-                ["Expensive", "Mahal"]
-            ]
-        },
-        {
-            name: "Adverb",
-            meaning: "Kata keterangan",
-            description: "Kata yang menjelaskan bagaimana atau kapan sesuatu dilakukan.",
-            examples: [
-                ["Quickly", "Dengan cepat"],
-                ["Slowly", "Dengan lambat"],
-                ["Always", "Selalu"]
-            ]
-        },
-        {
-            name: "Preposition",
-            meaning: "Kata depan",
-            description: "Menunjukkan hubungan tempat, waktu, atau posisi.",
-            examples: [
-                ["In", "Di dalam"],
-                ["On", "Di atas"],
-                ["Under", "Di bawah"]
-            ]
-        },
-        {
-            name: "Conjunction",
-            meaning: "Kata penghubung",
-            description: "Menghubungkan kata atau kalimat.",
-            examples: [
-                ["And", "Dan"],
-                ["But", "Tetapi"],
-                ["Because", "Karena"]
-            ]
-        },
-        {
-            name: "Interjection",
-            meaning: "Kata seru",
-            description: "Kata untuk menunjukkan perasaan atau reaksi.",
-            examples: [
-                ["Wow", "Wah"],
-                ["Oh", "Oh"],
-                ["Ouch", "Aduh"]
-            ]
-        }
-    ];
-
-    const html = `
-        <button onclick="goHome()" style="margin-bottom:15px;">
-            ← Kembali ke Menu
-        </button>
-
-        <div style="background:var(--card-soft);padding:16px;border-radius:14px;margin-bottom:15px;">
-            <h3>📖 Apa itu Parts of Speech?</h3>
-            <p style="margin-top:8px;">
-                Parts of Speech adalah 8 kelompok kata dalam bahasa Inggris.
-                Setiap kelompok mempunyai tugas berbeda dalam kalimat.
-            </p>
-        </div>
-
-        <div style="display:grid;gap:12px;">
-            ${grammar.map((item, index) => `
-                <div style="background:var(--card-soft);padding:16px;border-radius:14px;">
-                    <h3 style="color:var(--blue);">
-                        ${index + 1}. ${item.name}
-                    </h3>
-
-                    <p style="font-weight:600;margin-top:5px;">
-                        ${item.meaning}
-                    </p>
-
-                    <p style="font-size:13px;color:var(--muted);margin-top:8px;">
-                        ${item.description}
-                    </p>
-
-                    <div style="margin-top:12px;display:grid;gap:8px;">
-                        ${item.examples.map(ex => `
-                            <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card-bg);padding:10px;border-radius:8px;">
-                                <div>
-                                    <strong>${ex[0]}</strong>
-                                    <span style="color:var(--muted);font-size:13px;">
-                                        = ${ex[1]}
-                                    </span>
-                                </div>
-                                <button onclick="speakWord('${ex[0]}')" style="padding:6px 10px;">
-                                    🔊
-                                </button>
-                            </div>
-                        `).join("")}
-                    </div>
-                </div>
-            `).join("")}
-        </div>
-    `;
-
-    setPage("📖 Grammar", "Belajar 8 Parts of Speech.", html);
+    const html = grammarLessons.map((l, i) => `
+        <div class="grammar-card">
+            <h3>${i + 1}. ${escapeHtml(l.title)}</h3>
+            <p>${escapeHtml(l.desc)}</p>
+            <p style="font-weight:600;margin-top:8px;">Aturan:</p>
+            <ul style="margin:6px 0 8px 18px;font-size:13px;line-height:1.6;">${l.rules.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
+            ${l.examples.map(ex => `<div class="example-en">${escapeHtml(ex.en)}</div><div class="example-id">${escapeHtml(ex.id)}</div>`).join("")}
+        </div>`).join("");
+    setPage("📝 Grammar", "Materi tata bahasa.", html);
 }
 
 // ==============================
-// INISIALISASI APLIKASI
+// START
 // ==============================
-document.addEventListener("DOMContentLoaded", function() {
-    updateStreakOnOpen();
-    updateProgress();
-
-    const status = document.getElementById("app-status");
-
-    if (status) {
-        status.textContent =
-            "Aplikasi siap digunakan • " +
-            vocabulary.length +
-            " kosakata tersedia.";
-    }
-});
+updateStreakOnOpen();
+updateProgress();
