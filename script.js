@@ -1,9 +1,9 @@
 // ==============================
-// GABUNGKAN SEMUA BATCH (1-11) + ANTI DUPLIKAT
+// GABUNGKAN 7 BATCH = 3500 KATA (ANTI DUPLIKAT)
 // ==============================
 let vocabulary = [];
 let seenWords = new Set();
-for (let i = 1; i <= 11; i++) {
+for (let i = 1; i <= 7; i++) {
     const batch = window["VOCAB_BATCH_" + i];
     if (Array.isArray(batch)) {
         batch.forEach(item => {
@@ -92,39 +92,22 @@ let srsData = {}, dailyStats = { date: "", count: 0 }, streakData = { streak: 0,
 // ==============================
 // INIT
 // ==============================
+try { const s = localStorage.getItem("englishMasterLearnedWords"); learnedWords = s ? JSON.parse(s) : []; if (!Array.isArray(learnedWords)) learnedWords = []; } catch (e) { learnedWords = []; }
 try {
-    const s = localStorage.getItem("englishMasterLearnedWords");
-    learnedWords = s ? JSON.parse(s) : [];
-    if (!Array.isArray(learnedWords)) learnedWords = [];
-} catch (e) { learnedWords = []; }
-
-try {
-    const s = localStorage.getItem("englishMasterSRS");
-    const raw = s ? JSON.parse(s) : {};
-    srsData = {};
+    const s = localStorage.getItem("englishMasterSRS"); const raw = s ? JSON.parse(s) : {}; srsData = {};
     if (raw && typeof raw === "object") {
         const maxF = Date.now() + 90 * 86400000;
         Object.keys(raw).forEach(w => {
             const it = raw[w];
             if (it && typeof it === "object" && typeof it.box === "number" && typeof it.due === "number" && typeof it.correct === "number" && typeof it.wrong === "number") {
-                if (it.due > maxF) it.due = Date.now();
-                if (it.due < 0) it.due = 0;
+                if (it.due > maxF) it.due = Date.now(); if (it.due < 0) it.due = 0;
                 srsData[w] = it;
             }
         });
     }
 } catch (e) { srsData = {}; }
-
-try {
-    const s = localStorage.getItem("englishMasterDaily");
-    dailyStats = s ? JSON.parse(s) : { date: "", count: 0 };
-} catch (e) { dailyStats = { date: "", count: 0 }; }
-
-try {
-    const s = localStorage.getItem("englishMasterStreak");
-    streakData = s ? JSON.parse(s) : { streak: 0, lastDate: "" };
-} catch (e) { streakData = { streak: 0, lastDate: "" }; }
-
+try { const s = localStorage.getItem("englishMasterDaily"); dailyStats = s ? JSON.parse(s) : { date: "", count: 0 }; } catch (e) { dailyStats = { date: "", count: 0 }; }
+try { const s = localStorage.getItem("englishMasterStreak"); streakData = s ? JSON.parse(s) : { streak: 0, lastDate: "" }; } catch (e) { streakData = { streak: 0, lastDate: "" }; }
 try {
     if (localStorage.getItem("englishMasterTheme") === "dark") {
         document.body.classList.add("dark");
@@ -136,82 +119,24 @@ try {
 // ==============================
 // UTILITAS
 // ==============================
-function getWords() {
-    return vocabulary.filter(it => it[5] === currentCategory).map(it => ({
-        word: it[0], meaning: it[1], pronunciation: it[2],
-        example: it[3], translation: it[4], category: it[5]
-    }));
-}
-function setPage(t, d, c) {
-    document.getElementById("page-title").textContent = t;
-    document.getElementById("page-description").textContent = d;
-    document.getElementById("page-content").innerHTML = c;
-}
-function saveLearnedWords() {
-    try { localStorage.setItem("englishMasterLearnedWords", JSON.stringify(learnedWords)); return true; }
-    catch (e) { showToast("⚠️ Gagal menyimpan progres"); return false; }
-}
+function getWords() { return vocabulary.filter(it => it[5] === currentCategory).map(it => ({ word: it[0], meaning: it[1], pronunciation: it[2], example: it[3], translation: it[4], category: it[5] })); }
+function setPage(t, d, c) { document.getElementById("page-title").textContent = t; document.getElementById("page-description").textContent = d; document.getElementById("page-content").innerHTML = c; }
+function saveLearnedWords() { try { localStorage.setItem("englishMasterLearnedWords", JSON.stringify(learnedWords)); return true; } catch (e) { showToast("⚠️ Gagal menyimpan progres"); return false; } }
 function saveSRS() { try { localStorage.setItem("englishMasterSRS", JSON.stringify(srsData)); } catch (e) {} }
 function saveDaily() { try { localStorage.setItem("englishMasterDaily", JSON.stringify(dailyStats)); } catch (e) {} }
 function saveStreak() { try { localStorage.setItem("englishMasterStreak", JSON.stringify(streakData)); } catch (e) {} }
-function showToast(m) {
-    const t = document.getElementById("toast"); if (!t) return;
-    t.textContent = m; t.classList.add("show");
-    clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => t.classList.remove("show"), 2200);
-}
-function shuffle(a) {
-    const arr = [...a];
-    for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-}
-function escapeHtml(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-function escapeAttr(s) {
-    return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'")
-        .replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
+function showToast(m) { const t = document.getElementById("toast"); if (!t) return; t.textContent = m; t.classList.add("show"); clearTimeout(showToast._timer); showToast._timer = setTimeout(() => t.classList.remove("show"), 2200); }
+function shuffle(a) { const arr = [...a]; for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function escapeAttr(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function getDateString(d) { return d.toISOString().slice(0, 10); }
 function getTodayString() { return getDateString(new Date()); }
-function updateStreakOnOpen() {
-    const today = getTodayString(); if (streakData.lastDate === today) return;
-    const y = getDateString(new Date(Date.now() - 86400000));
-    streakData.streak = streakData.lastDate === y ? streakData.streak + 1 : 1;
-    streakData.lastDate = today; saveStreak();
-}
-function incrementDailyCount() {
-    const today = getTodayString();
-    if (dailyStats.date !== today) dailyStats = { date: today, count: 0 };
-    dailyStats.count++; saveDaily();
-}
-function speakWord(w) {
-    if (!("speechSynthesis" in window)) { showToast("Audio tidak didukung."); return; }
-    const sp = new SpeechSynthesisUtterance(w);
-    sp.lang = "en-US"; sp.rate = 0.8;
-    window.speechSynthesis.cancel(); window.speechSynthesis.speak(sp);
-}
-function normalizeText(t) {
-    return String(t).toLowerCase().trim().replace(/[.,!?;:]/g, "").replace(/\s+/g, " ");
-}
-function toggleTheme() {
-    document.body.classList.toggle("dark");
-    const isDark = document.body.classList.contains("dark");
-    const b = document.getElementById("theme-toggle");
-    if (b) b.textContent = isDark ? "☀️" : "🌙";
-    try { localStorage.setItem("englishMasterTheme", isDark ? "dark" : "light"); } catch (e) {}
-}
-function readCountInput(id, min, max, fallback) {
-    const el = document.getElementById(id); if (!el) return fallback;
-    let n = parseInt(el.value, 10);
-    if (isNaN(n)) n = fallback;
-    if (n < min) n = min; if (n > max) n = max;
-    return n;
-}
+function updateStreakOnOpen() { const today = getTodayString(); if (streakData.lastDate === today) return; const y = getDateString(new Date(Date.now() - 86400000)); streakData.streak = streakData.lastDate === y ? streakData.streak + 1 : 1; streakData.lastDate = today; saveStreak(); }
+function incrementDailyCount() { const today = getTodayString(); if (dailyStats.date !== today) dailyStats = { date: today, count: 0 }; dailyStats.count++; saveDaily(); }
+function speakWord(w) { if (!("speechSynthesis" in window)) { showToast("Audio tidak didukung."); return; } const sp = new SpeechSynthesisUtterance(w); sp.lang = "en-US"; sp.rate = 0.8; window.speechSynthesis.cancel(); window.speechSynthesis.speak(sp); }
+function normalizeText(t) { return String(t).toLowerCase().trim().replace(/[.,!?;:]/g, "").replace(/\s+/g, " "); }
+function toggleTheme() { document.body.classList.toggle("dark"); const isDark = document.body.classList.contains("dark"); const b = document.getElementById("theme-toggle"); if (b) b.textContent = isDark ? "☀️" : "🌙"; try { localStorage.setItem("englishMasterTheme", isDark ? "dark" : "light"); } catch (e) {} }
+function readCountInput(id, min, max, fallback) { const el = document.getElementById(id); if (!el) return fallback; let n = parseInt(el.value, 10); if (isNaN(n)) n = fallback; if (n < min) n = min; if (n > max) n = max; return n; }
 
 // ==============================
 // NAVIGASI
@@ -262,10 +187,7 @@ function showCategories() {
     html += "</div>";
     setPage("📚 Vocabulary", "Pilih kategori kosakata.", html);
 }
-function selectCategory(cat) {
-    currentCategory = cat; currentWord = 0; searchQuery = ""; searchFilter = "all";
-    showVocabulary();
-}
+function selectCategory(cat) { currentCategory = cat; currentWord = 0; searchQuery = ""; searchFilter = "all"; showVocabulary(); }
 function showVocabulary() {
     const words = getWords();
     if (!words.length) { showCategories(); return; }
@@ -329,10 +251,7 @@ function renderWordList() {
         <span>${learnedWords.includes(it.word) ? "✓" : "○"}</span></button>`).join("");
     list.innerHTML = html;
 }
-function openWordByName(w) {
-    const words = getWords(); const i = words.findIndex(it => it.word === w);
-    if (i !== -1) { currentWord = i; showVocabulary(); }
-}
+function openWordByName(w) { const words = getWords(); const i = words.findIndex(it => it.word === w); if (i !== -1) { currentWord = i; showVocabulary(); } }
 function playWord() { const w = getWords(); if (w[currentWord]) speakWord(w[currentWord].word); }
 function nextWord() { const w = getWords(); if (currentWord < w.length - 1) { currentWord++; showVocabulary(); } else showToast("Akhir kategori!"); }
 function previousWord() { if (currentWord > 0) { currentWord--; showVocabulary(); } }
@@ -397,18 +316,12 @@ function showProgress() {
 function updateSRS(word, isCorrect) {
     if (!srsData[word]) srsData[word] = { box: 1, due: 0, correct: 0, wrong: 0 };
     const e = srsData[word];
-    if (isCorrect) {
-        e.correct++; e.box = Math.min(5, e.box + 1);
-        const ints = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
-        e.due = Date.now() + (ints[e.box] || 1) * 86400000;
-    } else { e.wrong++; e.box = 1; e.due = Date.now(); }
+    if (isCorrect) { e.correct++; e.box = Math.min(5, e.box + 1); const ints = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 }; e.due = Date.now() + (ints[e.box] || 1) * 86400000; }
+    else { e.wrong++; e.box = 1; e.due = Date.now(); }
     saveSRS();
     if (e.box >= 3 && !learnedWords.includes(word)) { learnedWords.push(word); saveLearnedWords(); updateProgress(); }
 }
-function isWordDueForReview(w) {
-    const s = srsData[w]; if (!s) return false;
-    return s.due <= Date.now();
-}
+function isWordDueForReview(w) { const s = srsData[w]; if (!s) return false; return s.due <= Date.now(); }
 
 // ==============================
 // PENGATURAN JUMLAH SOAL
@@ -433,8 +346,7 @@ function countPickerHTML(inputId, sliderId, total, currentValue, maxLimit) {
                 <span style="font-size:12px;color:var(--muted);">/ ${max}</span>
             </div>
         </div>
-        <p style="font-size:11px;color:var(--muted);margin-bottom:14px;">Tersedia: ${total} kata • Maksimal: ${max}</p>
-    `;
+        <p style="font-size:11px;color:var(--muted);margin-bottom:14px;">Tersedia: ${total} kata • Maksimal: ${max}</p>`;
 }
 
 // ==============================
@@ -505,8 +417,7 @@ function renderQuiz() {
 }
 function answerQuiz(i) {
     if (quizAnswered) return;
-    const q = quizQuestions[quizIndex];
-    quizAnswered = true;
+    const q = quizQuestions[quizIndex]; quizAnswered = true;
     const ic = q.options[i] === q.correctAnswer;
     if (ic) { quizScore++; playSuccessSound(); }
     updateSRS(q.correctWord, ic); renderQuiz();
@@ -720,9 +631,7 @@ function showFlashcardMenu() {
 function startFlashcard() {
     const cat = document.getElementById("fc-category").value;
     const count = readCountInput("fc-count", 1, vocabulary.length, 10);
-    const pool = vocabulary.filter(it => cat === "all" || it[5] === cat).map(it => ({
-        word: it[0], meaning: it[1], pronunciation: it[2], example: it[3], translation: it[4], category: it[5]
-    }));
+    const pool = vocabulary.filter(it => cat === "all" || it[5] === cat).map(it => ({ word: it[0], meaning: it[1], pronunciation: it[2], example: it[3], translation: it[4], category: it[5] }));
     if (!pool.length) { showToast("Tidak ada kata."); return; }
     flashcardPool = shuffle(pool).slice(0, Math.min(count, pool.length));
     flashcardIndex = 0; flashcardRevealed = false; renderFlashcard();
@@ -832,8 +741,7 @@ function renderListening() {
 }
 function answerListening(i) {
     if (listeningAnswered) return;
-    const q = listeningQuestions[listeningIndex];
-    listeningAnswered = true;
+    const q = listeningQuestions[listeningIndex]; listeningAnswered = true;
     const ic = q.options[i] === q.correctAnswer;
     if (ic) { listeningScore++; playSuccessSound(); }
     updateSRS(q.word, ic); renderListening();
@@ -907,22 +815,14 @@ function startReviewQuiz() {
 // GRAMMAR
 // ==============================
 const grammarLessons = [
-    { title: "Verb 'to be'", desc: "Kata kerja penghubung.", rules: ["I → am", "He/She/It → is", "You/We/They → are"],
-      examples: [{ en: "I am a student.", id: "Saya seorang murid." }, { en: "She is my sister.", id: "Dia saudara perempuanku." }] },
-    { title: "Simple Present", desc: "Kebiasaan & fakta umum.", rules: ["I/You/We/They + verb", "He/She/It + verb + s/es"],
-      examples: [{ en: "I eat breakfast every morning.", id: "Saya makan sarapan setiap pagi." }, { en: "She works in a bank.", id: "Dia bekerja di bank." }] },
-    { title: "Present Continuous", desc: "Sedang berlangsung sekarang.", rules: ["Subject + am/is/are + verb-ing"],
-      examples: [{ en: "I am reading a book.", id: "Saya sedang membaca buku." }, { en: "They are playing football.", id: "Mereka sedang bermain sepak bola." }] },
-    { title: "Simple Past", desc: "Kejadian selesai di masa lalu.", rules: ["Subject + verb-2", "Verb beraturan + ed", "Verb tak beraturan berubah sendiri"],
-      examples: [{ en: "I worked yesterday.", id: "Saya bekerja kemarin." }, { en: "She went to school.", id: "Dia pergi ke sekolah." }] },
-    { title: "Articles (a/an/the)", desc: "Kata sandang sebelum kata benda.", rules: ["a → sebelum konsonan", "an → sebelum vokal", "the → benda spesifik"],
-      examples: [{ en: "I have a cat.", id: "Saya punya kucing." }, { en: "She ate an egg.", id: "Dia makan sebutir telur." }] },
-    { title: "Plural Nouns", desc: "Kata benda jamak.", rules: ["+ s (book → books)", "s/x/ch/sh → + es (box → boxes)", "konsonan+y → ies (city → cities)"],
-      examples: [{ en: "I have two books.", id: "Saya punya dua buku." }, { en: "There are many children.", id: "Ada banyak anak." }] },
-    { title: "Pronouns", desc: "Kata ganti.", rules: ["Subject: I, you, he, she, it, we, they", "Object: me, you, him, her, it, us, them", "Possessive: my, your, his, her, its, our, their"],
-      examples: [{ en: "She gave me her book.", id: "Dia memberiku bukunya." }, { en: "This pen is mine.", id: "Pulpen ini milikku." }] },
-    { title: "Prepositions (in/on/at)", desc: "Kata depan tempat.", rules: ["in → di dalam / area besar", "on → di atas permukaan", "at → di titik spesifik"],
-      examples: [{ en: "The cat is in the box.", id: "Kucing ada di kotak." }, { en: "My book is on the table.", id: "Buku saya di meja." }, { en: "I am at home.", id: "Saya di rumah." }] }
+    { title: "Verb 'to be'", desc: "Kata kerja penghubung.", rules: ["I → am", "He/She/It → is", "You/We/They → are"], examples: [{ en: "I am a student.", id: "Saya seorang murid." }, { en: "She is my sister.", id: "Dia saudara perempuanku." }] },
+    { title: "Simple Present", desc: "Kebiasaan & fakta umum.", rules: ["I/You/We/They + verb", "He/She/It + verb + s/es"], examples: [{ en: "I eat breakfast every morning.", id: "Saya makan sarapan setiap pagi." }, { en: "She works in a bank.", id: "Dia bekerja di bank." }] },
+    { title: "Present Continuous", desc: "Sedang berlangsung sekarang.", rules: ["Subject + am/is/are + verb-ing"], examples: [{ en: "I am reading a book.", id: "Saya sedang membaca buku." }, { en: "They are playing football.", id: "Mereka sedang bermain sepak bola." }] },
+    { title: "Simple Past", desc: "Kejadian selesai di masa lalu.", rules: ["Subject + verb-2", "Verb beraturan + ed", "Verb tak beraturan berubah sendiri"], examples: [{ en: "I worked yesterday.", id: "Saya bekerja kemarin." }, { en: "She went to school.", id: "Dia pergi ke sekolah." }] },
+    { title: "Articles (a/an/the)", desc: "Kata sandang sebelum kata benda.", rules: ["a → sebelum konsonan", "an → sebelum vokal", "the → benda spesifik"], examples: [{ en: "I have a cat.", id: "Saya punya kucing." }, { en: "She ate an egg.", id: "Dia makan sebutir telur." }] },
+    { title: "Plural Nouns", desc: "Kata benda jamak.", rules: ["+ s (book → books)", "s/x/ch/sh → + es (box → boxes)", "konsonan+y → ies (city → cities)"], examples: [{ en: "I have two books.", id: "Saya punya dua buku." }, { en: "There are many children.", id: "Ada banyak anak." }] },
+    { title: "Pronouns", desc: "Kata ganti.", rules: ["Subject: I, you, he, she, it, we, they", "Object: me, you, him, her, it, us, them", "Possessive: my, your, his, her, its, our, their"], examples: [{ en: "She gave me her book.", id: "Dia memberiku bukunya." }, { en: "This pen is mine.", id: "Pulpen ini milikku." }] },
+    { title: "Prepositions (in/on/at)", desc: "Kata depan tempat.", rules: ["in → di dalam / area besar", "on → di atas permukaan", "at → di titik spesifik"], examples: [{ en: "The cat is in the box.", id: "Kucing ada di kotak." }, { en: "My book is on the table.", id: "Buku saya di meja." }, { en: "I am at home.", id: "Saya di rumah." }] }
 ];
 function showGrammarPage() {
     const html = grammarLessons.map((l, i) => `
