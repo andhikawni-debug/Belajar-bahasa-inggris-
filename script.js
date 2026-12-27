@@ -556,7 +556,7 @@ function showTypingResult() {
 }
 
 // ==============================
-// MATCHING — FIX TOTAL (TIDAK ADA GARIS NGAMBANG)
+// MATCHING — FIX TOTAL (2 KOLOM KAKU)
 // ==============================
 function showMatchingMenu() {
     let opts = `<option value="all">Semua kategori</option>`;
