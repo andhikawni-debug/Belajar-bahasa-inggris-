@@ -192,6 +192,7 @@ main { padding: 20px; }
 }
 .number-input:focus { outline: none; border-color: var(--blue); }
 
+/* Flashcard */
 .flashcard {
     background: linear-gradient(135deg, var(--blue), var(--purple));
     color: white;
@@ -223,6 +224,7 @@ main { padding: 20px; }
 .fc-wrong { background: #fde0e0; color: #c0392b; }
 .fc-right { background: var(--green); color: white; }
 
+/* Statistik */
 .stat-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -244,6 +246,7 @@ main { padding: 20px; }
 .stat-card:nth-child(3) { background: #d1fae5; color: #202b45; }
 .stat-card:nth-child(4) { background: #ede9fe; color: #202b45; }
 
+/* Review */
 .review-item {
     display: flex;
     justify-content: space-between;
@@ -270,6 +273,7 @@ main { padding: 20px; }
 .box-badge.box-4 { background: #d1fae5; color: #065f46; }
 .box-badge.box-5 { background: #c8f0d8; color: #14532d; }
 
+/* Typing */
 .typing-input {
     width: 100%;
     padding: 16px;
@@ -286,6 +290,7 @@ main { padding: 20px; }
 .typing-input.correct { border-color: var(--green); background: #f0fdf4; color: #202b45; }
 .typing-input.wrong { border-color: var(--red); background: #fef2f2; color: #202b45; }
 
+/* Grammar */
 .grammar-card {
     background: var(--card-soft);
     padding: 16px;
@@ -304,87 +309,78 @@ main { padding: 20px; }
 }
 .grammar-card .example-id { font-size: 12px; color: var(--muted); margin-top: 4px; font-style: italic; }
 
-/* Matching — 2 kolom kaku + garis */
-.matching-wrapper {
-    position: relative;
-    width: 100%;
+/* ==============================
+   MATCHING — FIX TOTAL (2 KOLOM KAKU)
+   ============================== */
+.match-board {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 12px 28px !important;
     margin-top: 15px;
-}
-.matching-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px 36px;
     position: relative;
     z-index: 2;
 }
-.matching-col {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+
+.match-col {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    min-width: 0;
 }
-.matching-btn {
-    width: 100%;
-    padding: 18px 10px;
-    border-radius: 14px;
-    border: 2px solid var(--border);
-    background: var(--card-bg);
-    color: var(--dark);
-    font-size: 14px;
-    font-weight: 600;
+
+.match-card {
+    width: 100% !important;
+    min-height: 64px !important;
+    padding: 14px 8px !important;
+    border-radius: 14px !important;
+    border: 2px solid var(--border) !important;
+    background: var(--card-bg) !important;
+    color: var(--dark) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
     cursor: pointer;
-    min-height: 66px;
-    transition: all 0.15s;
-    word-break: break-word;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+    transition: all 0.15s !important;
+    word-break: break-word !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    line-height: 1.25;
 }
-.matching-btn:hover:not(:disabled) { border-color: var(--blue); }
-.matching-btn.selected {
-    background: var(--blue);
-    color: white;
-    border-color: var(--blue);
+
+.match-card:hover:not(:disabled) {
+    border-color: var(--blue) !important;
+}
+
+.match-card.picked {
+    background: var(--blue) !important;
+    color: white !important;
+    border-color: var(--blue) !important;
     transform: scale(1.02);
-    box-shadow: 0 4px 14px #3978f650;
+    box-shadow: 0 4px 14px #3978f650 !important;
 }
-.matching-btn.matched {
-    background: #d1fae5;
-    color: #065f46;
-    border-color: var(--green);
-    opacity: 0.85;
-    cursor: default;
+
+.match-card.done {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+    border-color: var(--green) !important;
+    opacity: 0.8 !important;
+    cursor: default !important;
 }
-.matching-btn.wrong {
-    background: #fee2e2;
-    border-color: var(--red);
+
+.match-card.bad {
+    background: #fee2e2 !important;
+    border-color: var(--red) !important;
     animation: shake 0.35s;
 }
+
 @keyframes shake {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-6px); }
     75% { transform: translateX(6px); }
 }
-.matching-svg {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-}
-.matching-line {
-    stroke: var(--green);
-    stroke-width: 3;
-    fill: none;
-    stroke-linecap: round;
-    stroke-dasharray: 1000;
-    stroke-dashoffset: 1000;
-    animation: drawLine 0.4s ease forwards;
-}
-@keyframes drawLine { to { stroke-dashoffset: 0; } }
 
+/* Toast */
 .toast {
     position: fixed;
     bottom: 20px;
@@ -418,8 +414,8 @@ footer {
     .menu { gap: 10px; }
     .menu-item { padding: 18px 10px; }
     .menu-item span { font-size: 26px; }
-    .matching-grid { gap: 10px 18px; }
-    .matching-btn { font-size: 13px; padding: 14px 8px; min-height: 60px; }
+    .match-board { gap: 10px 14px !important; }
+    .match-card { font-size: 12px !important; padding: 12px 6px !important; min-height: 58px !important; }
 }
 @media (min-width: 600px) {
     .menu { grid-template-columns: repeat(4, 1fr); }
